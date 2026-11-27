@@ -4,3 +4,4 @@
 /config.php
 /data/logs/
 /data/encryption.key
+/data/sessions/

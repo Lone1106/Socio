@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+defined('APP_ROOT') || exit; // only via index.php – never called directly
 
 /*
  * Encryption of sensitive fields (currently: IBAN).
@@ -27,6 +28,13 @@ function crypto_key(): ?string
     }
     $file = crypto_key_file();
     if (!is_file($file)) {
+        // Never replace a lost key silently: the stored IBANs could no longer be decrypted and new ones would use a
+        // different key. A key is only created while no encrypted values exist.
+        if (db()->query('SELECT 1 FROM members WHERE iban IS NOT NULL LIMIT 1')->fetchColumn()) {
+            log_error('Encryption key missing: ' . $file . ' – stored IBANs cannot be decrypted. Restore the key file '
+                . '(e.g. from the previous data folder or your copy). No new key is created while encrypted IBANs exist.');
+            return $key = null;
+        }
         if (!is_writable(DATA_DIR)) {
             log_error('Cannot create encryption key – data folder is not writable: ' . DATA_DIR);
             return $key = null;

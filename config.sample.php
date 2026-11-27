@@ -5,6 +5,10 @@
  * and is not accessible via the web (see .htaccess).
  */
 return [
+    // Password for the initial setup (at least 10 characters). Until it is set, the setup page can't be used –
+    // so nobody else can create the first administrator. Not needed after the setup; you may remove it then.
+    'setup_password' => '',
+
     // Redirect all requests to HTTPS. Keep this on in production – passwords and member data must never travel unencrypted.
     'force_https' => true,
 
@@ -15,8 +19,15 @@ return [
     // Folder for the SQLite database (absolute path).
     // Empty = the data/ folder inside the app, protected by .htaccess – fine on normal Apache hosts.
     // Set a folder OUTSIDE the web root (e.g. '/home/youruser/socio-data') if https://your-domain/data/socio.sqlite
-    // is downloadable, or for extra safety. Move an existing socio.sqlite there before changing this!
+    // is downloadable, or for extra safety. Move the existing socio.sqlite AND encryption.key there before
+    // changing this – without the key, stored IBANs can't be decrypted.
     'data_dir' => '',
+
+    // Only if the site runs behind a proxy or CDN (e.g. Cloudflare): the request header with the visitor's real IP
+    // address, e.g. 'CF-Connecting-IP' or 'X-Forwarded-For'. Sign-in attempts are limited per IP address – behind a
+    // proxy without this setting, all visitors share the proxy's address. Leave empty otherwise: the header could be
+    // forged by anyone if no proxy sets it.
+    'client_ip_header' => '',
 
     'mail' => [
         // Sender address. Empty = noreply@<your-domain>

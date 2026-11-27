@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+defined('APP_ROOT') || exit; // only via index.php – never called directly
 
 /*
  * Form helpers: sectioned forms and fields with label, help text, errors and ARIA wiring.
@@ -36,7 +37,11 @@ function form_field(string $name, array $f, string $value, ?string $error = null
            . ($error ? ' aria-invalid="true"' : '')
            . ($describedBy !== '' ? ' aria-describedby="' . e($describedBy) . '"' : '');
     $auto = match ($f['type']) {
-        'password' => str_contains($name, 'current') || str_contains($name, 'backup') ? ' autocomplete="current-password"' : ' autocomplete="new-password"',
+        'password' => match (true) {
+            str_contains($name, 'setup')                                => ' autocomplete="off"',
+            str_contains($name, 'current') || str_contains($name, 'backup') => ' autocomplete="current-password"',
+            default                                                     => ' autocomplete="new-password"',
+        },
         'email'    => ' autocomplete="off"',
         default    => '',
     };

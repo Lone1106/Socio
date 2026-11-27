@@ -29,3 +29,6 @@ code { background: var(--code-bg); padding: .1em .35em; border-radius: 4px; font
 .stack > * + * { margin-top: 1rem; }
 .check { color: var(--success); font-weight: 700; }
 .intro { margin: 0; max-width: 70ch; }
+
+/* The hidden attribute always wins over display rules of components */
+[hidden] { display: none !important; }

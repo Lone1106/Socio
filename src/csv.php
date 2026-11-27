@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+defined('APP_ROOT') || exit; // only via index.php – never called directly
 
 /**
  * CSV export and import of members.
@@ -232,10 +233,14 @@ function import_prepare(array $header, array $rows, string $mode): array
                 $value = import_date($value);
             }
             if ($key === 'status') {
-                $value = $value === '' ? 'active' : (import_status($value) ?? $value);
+                if ($value === '') {
+                    continue; // empty → existing members keep their status, new ones become "active"
+                }
+                $value = import_status($value) ?? $value;
             }
             $input[$key] = $value;
         }
+        $fromFile = $input;
 
         $no = $input['member_no'] ?? '';
         if ($no !== '') {
@@ -271,7 +276,8 @@ function import_prepare(array $header, array $rows, string $mode): array
             }
             $plan['errors'][] = [$line, $messages];
         } elseif ($current) {
-            $plan['update'][] = ['id' => (int)$current['id'], 'data' => $data];
+            // 'data' is for the preview; on import, 'file' is applied to the member's data as it is then
+            $plan['update'][] = ['id' => (int)$current['id'], 'data' => $data, 'file' => $fromFile];
         } else {
             $plan['create'][] = $data;
         }
@@ -288,7 +294,19 @@ function import_apply(array $plan): array
     $db->exec('BEGIN IMMEDIATE');
     try {
         foreach ($plan['update'] as $u) {
-            save_member($u['data'], $u['id']);
+            // Re-read the member: since the preview it may have been edited, deleted or anonymised.
+            // Anonymised and deleted members are left alone; otherwise only the columns from the file are applied.
+            $current = find_member($u['id']);
+            if (!$current || $current['anonymised_at']) {
+                $skipped++;
+                continue;
+            }
+            [$data, $errors] = validate_member(($u['file'] ?? []) + $current, $u['id'], false);
+            if ($errors) {
+                $skipped++;
+                continue;
+            }
+            save_member($data, $u['id']);
             $updated++;
         }
         foreach ($plan['create'] as $data) {

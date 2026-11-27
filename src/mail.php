@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+defined('APP_ROOT') || exit; // only via index.php – never called directly
 
 /**
  * Send a templated e-mail (HTML + plain-text alternative).
@@ -26,7 +27,7 @@ function send_mail(string $to, string $subject, array $content): void
 
     $headers = [
         'Date'         => date('r'),
-        'From'         => encode_header(mail_from_name()) . " <$from>",
+        'From'         => encode_display_name(mail_from_name()) . " <$from>",
         'Message-ID'   => '<' . bin2hex(random_bytes(12)) . '@' . substr(strrchr($from, '@'), 1) . '>',
         'MIME-Version' => '1.0',
         'X-Mailer'     => APP_NAME,
@@ -76,6 +77,27 @@ function encode_header(string $value): string
     return preg_match('/[^\x20-\x7e]/', $value) ? mb_encode_mimeheader($value, 'UTF-8', 'B', "\r\n") : $value;
 }
 
+/**
+ * Display name for the From header: quoted (ASCII) or completely RFC 2047-encoded (non-ASCII), so characters such as
+ * the comma in "SV Musterstadt, e.V." can't split the header into several addresses.
+ */
+function encode_display_name(string $name): string
+{
+    $name = str_replace(["\r", "\n"], '', $name);
+    if (!preg_match('/[^\x20-\x7e]/', $name)) {
+        return '"' . addcslashes($name, '"\\') . '"';
+    }
+    // Encoded words may be 75 characters long at most: 45 bytes → 60 base64 characters (split between characters)
+    $words = [''];
+    foreach (mb_str_split($name) as $char) {
+        if (strlen(end($words) . $char) > 45) {
+            $words[] = '';
+        }
+        $words[array_key_last($words)] .= $char;
+    }
+    return implode("\r\n ", array_map(fn($w) => '=?UTF-8?B?' . base64_encode($w) . '?=', $words));
+}
+
 /** Render the e-mail template. Returns [text, html]. */
 function render_email(array $content): array
 {
@@ -103,7 +125,7 @@ function render_email(array $content): array
     $html = (static function (array $vars): string {
         extract($vars, EXTR_SKIP);
         ob_start();
-        require APP_ROOT . '/src/templates/email.php';
+        require APP_ROOT . '/src/view/email.php';
         return (string)ob_get_clean();
     })($vars);
 

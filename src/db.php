@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+defined('APP_ROOT') || exit; // only via index.php – never called directly
 
 function db(): PDO
 {
@@ -16,6 +17,8 @@ function db(): PDO
     ]);
     $pdo->exec('PRAGMA foreign_keys = ON');
     $pdo->exec('PRAGMA busy_timeout = 5000');
+    // Overwrite deleted content with zeros – otherwise erased member data stays readable in the database file
+    $pdo->exec('PRAGMA secure_delete = ON');
     db_migrate($pdo);
     return $pdo;
 }
@@ -108,6 +111,16 @@ function db_migrate(PDO $pdo): void
 
         // Optional IBAN (encrypted, see src/crypto.php)
         4 => 'ALTER TABLE members ADD COLUMN iban TEXT;',
+
+        // Sign-in throttling per IP address and per account (see src/auth.php)
+        5 => <<<'SQL'
+            CREATE TABLE login_throttle (
+                key           TEXT    PRIMARY KEY,
+                fails         INTEGER NOT NULL DEFAULT 0,
+                window_start  INTEGER NOT NULL,
+                locked_until  INTEGER
+            );
+        SQL,
     ];
 
     $version = (int)$pdo->query('PRAGMA user_version')->fetchColumn();

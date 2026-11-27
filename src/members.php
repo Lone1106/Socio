@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+defined('APP_ROOT') || exit; // only via index.php – never called directly
 
 /**
  * Member field definitions (labels in English = translation keys).
@@ -23,7 +24,8 @@ function member_field_definitions(): array
         'street'              => ['label' => 'Street', 'type' => 'text', 'span' => 12],
         'zip'                 => ['label' => 'ZIP code', 'type' => 'text', 'span' => 4],
         'city'                => ['label' => 'City', 'type' => 'text', 'span' => 8],
-        'notes'               => ['label' => 'Notes', 'type' => 'textarea', 'span' => 12, 'hide_label' => true],
+        // Internal: never shown to read-only users
+        'notes'               => ['label' => 'Notes', 'type' => 'textarea', 'span' => 12, 'hide_label' => true, 'admin_only' => true],
         // Sensitive: stored encrypted (src/crypto.php), shown masked, never exported/imported or written to the change log
         'iban'                => ['label' => 'IBAN', 'type' => 'iban', 'span' => 12, 'sensitive' => true],
     ];
@@ -153,7 +155,15 @@ function validate_member(array $input, ?int $id = null, bool $checkMemberNo = tr
             $errors[$key] = t('Please enter a valid date.');
         } elseif ($f['type'] === 'select' && !isset($f['options'][$value])) {
             $errors[$key] = t('Invalid selection.');
-        } elseif ($f['type'] === 'iban' && !is_encrypted($value)) {
+        } elseif ($f['type'] === 'iban' && is_encrypted($value)) {
+            // Encrypted values pass unchanged only if they are the one already stored for this member
+            // (an empty IBAN field keeps it) – never an "enc1:…" string typed into the form
+            $st = db()->prepare('SELECT iban FROM members WHERE id = ?');
+            $st->execute([$id ?? 0]);
+            if ($value !== (string)$st->fetchColumn()) {
+                $errors[$key] = t('Please enter a valid IBAN.');
+            }
+        } elseif ($f['type'] === 'iban') {
             $data[$key] = iban_normalize($value);
             if (!iban_valid($value)) {
                 $errors[$key] = t('Please enter a valid IBAN.');

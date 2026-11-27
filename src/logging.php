@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+defined('APP_ROOT') || exit; // only via index.php – never called directly
 
 /*
  * Error log: one file per month in data/logs/ (error-YYYY-MM.log).

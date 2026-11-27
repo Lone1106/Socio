@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+defined('APP_ROOT') || exit; // only via index.php – never called directly
 
 // CSV export of the (filtered) member list – or, with ?template=1, an empty file with the column names only.
 $template = query('template') === '1';

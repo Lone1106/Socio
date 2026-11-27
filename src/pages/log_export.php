@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+defined('APP_ROOT') || exit; // only via index.php – never called directly
 
 // Change log as CSV (same format as the member export: UTF-8 with BOM, semicolon-separated).
 audit('log.exported');

@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+defined('APP_ROOT') || exit; // only via index.php – never called directly
 
 /*
  * Club settings stored in the database (settings table): name, language, logo, accent colour.

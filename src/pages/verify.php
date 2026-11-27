@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+defined('APP_ROOT') || exit; // only via index.php – never called directly
 
 if (current_user()) {
     redirect('dashboard');
@@ -18,7 +19,11 @@ $error = null;
 if (is_post()) {
     if (post('action') === 'resend') {
         $wait = CODE_RESEND_WAIT - (time() - (int)($_SESSION['2fa_sent'] ?? 0));
-        if ((int)($_SESSION['2fa_sends'] ?? 0) >= CODE_MAX_SENDS) {
+        if (is_locked($user)) {
+            clear_pending_login();
+            flash('error', login_failed_message());
+            redirect('login');
+        } elseif ((int)($_SESSION['2fa_sends'] ?? 0) >= CODE_MAX_SENDS) {
             clear_pending_login();
             flash('error', t('Too many codes requested. Please sign in again.'));
             redirect('login');

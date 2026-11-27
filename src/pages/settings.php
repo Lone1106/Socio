@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+defined('APP_ROOT') || exit; // only via index.php – never called directly
 
 $errors = [];
 
@@ -37,13 +38,14 @@ if (is_post()) {
         if (!$errors) {
             $new = ['club_name' => $name, 'primary_color' => strtolower($color), 'language' => $language, 'retention_years' => $retention];
             $old = array_map(fn($k) => setting($k, $k === 'retention_years' ? '2' : ''), array_combine(array_keys($new), array_keys($new)));
+            $oldLogo = setting('logo');
             foreach ($new as $key => $value) {
                 set_setting($key, $value);
             }
             $diff = audit_diff($old, $new, array_keys($new));
-            if ($newLogo || post('remove_logo') === '1') {
+            if ($newLogo || (post('remove_logo') === '1' && $oldLogo !== '')) {
                 replace_logo($newLogo);
-                $diff['logo'] = [$old['logo'] ?? '', $newLogo ? t('new logo') : ''];
+                $diff['logo'] = [$oldLogo !== '' ? t('previous logo') : '', $newLogo ? t('new logo') : ''];
             }
             if ($diff) {
                 audit('settings.updated', null, null, null, $diff);
@@ -57,7 +59,7 @@ if (is_post()) {
     }
 
     if ($action === 'backup') {
-        if (!password_verify((string)($_POST['backup_password'] ?? ''), current_user()['password_hash'])) {
+        if (!verify_current_password((string)($_POST['backup_password'] ?? ''))) {
             $errors['backup_password'] = t('Your current password is incorrect.');
         } else {
             send_database_backup();

@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+defined('APP_ROOT') || exit; // only via index.php – never called directly
 
 const LANGUAGES = ['en' => 'English', 'de' => 'Deutsch'];
 

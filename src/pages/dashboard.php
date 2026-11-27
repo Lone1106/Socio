@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+defined('APP_ROOT') || exit; // only via index.php – never called directly
 
 // Members in the recycle bin are not counted anywhere
 $counts = db()->query('SELECT status, COUNT(*) AS n FROM members WHERE deleted_at IS NULL GROUP BY status')->fetchAll(PDO::FETCH_KEY_PAIR);
@@ -18,8 +19,22 @@ $missingPrivacy = db()->query("SELECT * FROM members
 
 $retentionDue = is_admin() ? retention_due_count() : 0;
 
+// Is the data folder inside the web root? Then the admin's browser checks that the database can't be downloaded
+// (it can, if the web server ignores the .htaccess files) – see assets/js/exposure.js
+$dataUrl = is_admin() && str_starts_with(DATA_DIR . '/', APP_ROOT . '/')
+    ? implode('/', array_map('rawurlencode', explode('/', substr(DATA_DIR, strlen(APP_ROOT) + 1)))) . '/socio.sqlite'
+    : null;
+
 layout_header(t('Dashboard'), 'dashboard');
 ?>
+<?php if ($dataUrl): ?>
+    <div class="alert alert-error" role="alert" data-exposure-check="<?= e($dataUrl) ?>" hidden>
+        <strong><?= e(t('Security warning: the database can be downloaded from the internet.')) ?></strong>
+        <?= t('Your web server ignores the {htaccess} files that protect the folder {folder}. Set {key} in {file} to a folder outside the web root and move {db} and {keyfile} there.', [
+            'htaccess' => '<code>.htaccess</code>', 'folder' => '<code>' . e(dirname($dataUrl)) . '/</code>', 'key' => '<code>data_dir</code>',
+            'file' => '<code>config.php</code>', 'db' => '<code>socio.sqlite</code>', 'keyfile' => '<code>encryption.key</code>']) ?>
+    </div>
+<?php endif; ?>
 <?php if ($retentionDue): ?>
     <div class="alert alert-warning row-between" role="status">
         <span><?= e(t('{count} former member(s) left more than {years} year(s) ago – their data should be anonymised.', ['count' => $retentionDue, 'years' => retention_years()])) ?></span>

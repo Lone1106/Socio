@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+defined('APP_ROOT') || exit; // only via index.php – never called directly
 
 // Recycle bin: deleted members can be restored for TRASH_DAYS days, then they are removed automatically.
 

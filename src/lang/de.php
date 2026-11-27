@@ -1,4 +1,5 @@
 <?php
+defined('APP_ROOT') || exit; // only via index.php – never called directly
 // German translations. Key = English source string (see t() in src/i18n.php).
 return [
     // Auth
@@ -83,7 +84,7 @@ return [
     'Membership' => 'Mitgliedschaft',
     'Internal notes, only visible to administrators.' => 'Interne Notizen, nur für Administratoren sichtbar.',
     'Account' => 'Konto',
-    'Your name and the address for login codes.' => 'Ihr Name und die Adresse für Anmeldecodes.',
+    'Your name and the address for login codes. A new address must be confirmed with a code sent to it.' => 'Ihr Name und die Adresse für Anmeldecodes. Eine neue Adresse muss mit einem Code bestätigt werden, der an sie gesendet wird.',
     'Change password' => 'Passwort ändern',
     'Leave empty to keep your current password.' => 'Leer lassen, um das aktuelle Passwort zu behalten.',
     'Confirmation' => 'Bestätigung',
@@ -239,7 +240,6 @@ return [
     'Role' => 'Rolle',
     'Administrator' => 'Administrator',
     'Read-only' => 'Nur lesen',
-    'Change role' => 'Rolle ändern',
     '{name} is now: {role}.' => '{name} ist jetzt: {role}.',
     'Read-only users can view members but not change anything, export or see settings.' => 'Benutzer mit „Nur lesen“ können Mitglieder ansehen, aber nichts ändern, exportieren oder Einstellungen sehen.',
     'The new user receives login codes at this address.' => 'Der neue Benutzer erhält Anmeldecodes an diese Adresse.',
@@ -354,6 +354,31 @@ return [
     'removed' => 'entfernt',
     '(cannot be decrypted – encryption key missing?)' => '(kann nicht entschlüsselt werden – Schlüssel fehlt?)',
     'IBANs in the backup are encrypted. To restore them you also need the key file {file} – keep a copy of it in a safe place, separate from the backups.' => 'IBANs sind in der Sicherung verschlüsselt. Zum Wiederherstellen wird zusätzlich die Schlüsseldatei {file} benötigt – bewahren Sie eine Kopie davon sicher und getrennt von den Sicherungen auf.',
+
+    // Security fixes: e-mail confirmation, user management, settings
+    'Your e-mail address has been changed to {email}.' => 'Ihre E-Mail-Adresse wurde in {email} geändert.',
+    'Too many wrong codes. Your e-mail address was not changed.' => 'Zu viele falsche Codes. Ihre E-Mail-Adresse wurde nicht geändert.',
+    'Confirm your new e-mail address for {club}' => 'Bestätigen Sie Ihre neue E-Mail-Adresse für {club}',
+    'Confirm your new e-mail address' => 'Neue E-Mail-Adresse bestätigen',
+    'please enter the following code under "My account" in the member management of {club} to confirm this address:' => 'bitte geben Sie den folgenden Code in der Mitgliederverwaltung von {club} unter „Mein Konto“ ein, um diese Adresse zu bestätigen:',
+    'If you did not request this, you can ignore this e-mail.' => 'Falls Sie das nicht angefordert haben, können Sie diese E-Mail ignorieren.',
+    'We sent a code to {email}. Your new e-mail address takes effect once you have entered it.' => 'Wir haben einen Code an {email} gesendet. Ihre neue E-Mail-Adresse gilt, sobald Sie ihn eingegeben haben.',
+    'The confirmation code could not be sent to {email}. Your e-mail address was not changed.' => 'Der Bestätigungscode konnte nicht an {email} gesendet werden. Ihre E-Mail-Adresse wurde nicht geändert.',
+    'Confirm e-mail address' => 'E-Mail-Adresse bestätigen',
+    'Code' => 'Code',
+    'Manage' => 'Verwalten',
+    'Save role' => 'Rolle speichern',
+    'Delete user' => 'Benutzer löschen',
+    'previous logo' => 'bisheriges Logo',
+
+    // Setup password, exposure check
+    'The setup password is incorrect. After repeated failed attempts, the setup is blocked for {minutes} minutes.' => 'Das Setup-Passwort ist falsch. Nach wiederholten Fehlversuchen wird die Einrichtung für {minutes} Minuten gesperrt.',
+    'To start the setup, enter a setup password (at least {min} characters) as {key} in the file {file} on the server, then reload this page.' => 'Um die Einrichtung zu starten, tragen Sie in der Datei {file} auf dem Server ein Setup-Passwort (mindestens {min} Zeichen) als {key} ein und laden Sie diese Seite neu.',
+    'Setup password' => 'Setup-Passwort',
+    'As entered in config.php on the server.' => 'Wie in der config.php auf dem Server eingetragen.',
+    'Too many codes requested. Please sign out and in again to change your e-mail address.' => 'Zu viele Codes angefordert. Bitte melden Sie sich ab und wieder an, um Ihre E-Mail-Adresse zu ändern.',
+    'Security warning: the database can be downloaded from the internet.' => 'Sicherheitswarnung: Die Datenbank kann aus dem Internet heruntergeladen werden.',
+    'Your web server ignores the {htaccess} files that protect the folder {folder}. Set {key} in {file} to a folder outside the web root and move {db} and {keyfile} there.' => 'Ihr Webserver ignoriert die {htaccess}-Dateien, die den Ordner {folder} schützen. Setzen Sie {key} in der {file} auf einen Ordner außerhalb des Web-Verzeichnisses und verschieben Sie {db} und {keyfile} dorthin.',
 
     // Member detail view
     'Edit: {name}' => 'Bearbeiten: {name}',

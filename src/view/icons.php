@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+defined('APP_ROOT') || exit; // only via index.php – never called directly
 
 /**
  * Inline SVG icons (Lucide, ISC license – https://lucide.dev). Inline so no extra requests are needed.

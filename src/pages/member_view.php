@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+defined('APP_ROOT') || exit; // only via index.php – never called directly
 
 // Member details (read-only). Clicking a member anywhere opens this page; editing only via the "Edit" button.
 $member = find_member((int)query('id'));
@@ -49,7 +50,10 @@ layout_header(member_name($member), 'members');
 <?php endif; ?>
 
 <section class="card card-form" aria-label="<?= e(t('Member details')) ?>">
-    <?php foreach (member_sections() as [$title, $description, $keys]): ?>
+    <?php foreach (member_sections() as [$title, $description, $keys]):
+        // Internal fields (notes) only for administrators
+        $keys = array_filter($keys, fn($k) => $admin || empty($fields[$k]['admin_only']));
+        if (!$keys) continue; ?>
         <div class="form-section">
             <div class="form-section-head"><h2><?= e($title) ?></h2></div>
             <dl class="detail-list">

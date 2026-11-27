@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+defined('APP_ROOT') || exit; // only via index.php – never called directly
 
 // First-run installer: only reachable while no administrator exists.
 if (user_count() > 0) {
@@ -12,12 +13,26 @@ if (isset(LANGUAGES[query('lang')])) {
     redirect('setup');
 }
 
+// Only whoever can edit config.php may run the setup – otherwise any visitor could claim a fresh installation
+// (or one whose database went missing, e.g. after changing data_dir without moving socio.sqlite)
+$setupPassword = (string)config('setup_password', '');
+$setupReady = mb_strlen($setupPassword) >= MIN_PASSWORD_LENGTH;
+
 $errors = [];
 $v = ['club_name' => '', 'name' => '', 'email' => '', 'language' => lang()];
 
-if (is_post()) {
+if (is_post() && $setupReady) {
     $v = ['club_name' => post('club_name'), 'name' => post('name'), 'email' => mb_strtolower(post('email')), 'language' => post('language')];
     $password = (string)($_POST['password'] ?? '');
+
+    $ip = client_ip_key();
+    if (throttle_locked($ip) || !hash_equals($setupPassword, (string)($_POST['setup_password'] ?? ''))) {
+        if (!throttle_locked($ip)) {
+            throttle_hit($ip, IP_MAX_FAILS);
+        }
+        $errors['setup_password'] = t('The setup password is incorrect. After repeated failed attempts, the setup is blocked for {minutes} minutes.',
+            ['minutes' => intdiv(LOCK_SECONDS, 60)]);
+    }
 
     if ($v['club_name'] === '' || mb_strlen($v['club_name']) > 120) $errors['club_name'] = t('Please enter a club name (max. 120 characters).');
     if ($v['name'] === '' || mb_strlen($v['name']) > 120) $errors['name'] = t('Please enter a name.');
@@ -52,9 +67,17 @@ auth_header(t('Welcome – initial setup'));
     <?php endforeach; ?>
 
 </nav>
+<?php if (!$setupReady): ?>
+    <div class="alert alert-info" role="status">
+        <?= t('To start the setup, enter a setup password (at least {min} characters) as {key} in the file {file} on the server, then reload this page.', [
+            'min' => MIN_PASSWORD_LENGTH, 'key' => '<code>setup_password</code>', 'file' => '<code>config.php</code>']) ?>
+    </div>
+<?php auth_footer(); return; endif; ?>
 <p class="muted"><?= e(t('Create the club and the first administrator account. Sign-in requires a code sent by e-mail, so make sure the address is reachable.')) ?></p>
 <form method="post" class="stack">
     <?= csrf_field() ?>
+    <?php form_field('setup_password', ['label' => t('Setup password'), 'type' => 'password', 'required' => true,
+        'help' => t('As entered in config.php on the server.')], '', $errors['setup_password'] ?? null); ?>
     <?php form_field('club_name', ['label' => t('Club name'), 'type' => 'text', 'required' => true], $v['club_name'], $errors['club_name'] ?? null); ?>
     <?php form_field('language', ['label' => t('Language'), 'type' => 'select', 'options' => LANGUAGES, 'option_lang' => ['en' => 'en', 'de' => 'de'], 'required' => true], $v['language'], $errors['language'] ?? null); ?>
     <?php form_field('name', ['label' => t('Your name'), 'type' => 'text', 'required' => true], $v['name'], $errors['name'] ?? null); ?>

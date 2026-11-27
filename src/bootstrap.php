@@ -1,6 +1,11 @@
 <?php
 declare(strict_types=1);
 
+// Only via index.php – a direct request to this file does nothing
+if (get_included_files()[0] === __FILE__) {
+    exit;
+}
+
 define('APP_ROOT', dirname(__DIR__));
 define('UPLOAD_DIR', APP_ROOT . '/uploads');
 define('APP_NAME', 'Socio');
@@ -72,6 +77,21 @@ header("Content-Security-Policy: default-src 'self'; img-src 'self' data: blob:;
 header('Cache-Control: no-store, private');
 if (is_https() && config('hsts', false)) {
     header('Strict-Transport-Security: max-age=31536000');
+}
+
+// Session files live in <data_dir>/sessions, not in the server's temp folder, which is often shared on cheap hosting –
+// they can contain member data (a pending CSV import). PHP cleans them up itself: some hosts switch that off and use
+// a cron job with its own (shorter) lifetime instead, which would also cut the idle timeout below.
+$sessionDir = DATA_DIR . '/sessions';
+if (is_dir($sessionDir) || @mkdir($sessionDir, 0700, true)) {
+    if (!is_file($sessionDir . '/.htaccess')) {
+        @file_put_contents($sessionDir . '/.htaccess', "Require all denied\n");
+    }
+    ini_set('session.save_path', $sessionDir);
+    ini_set('session.gc_probability', '1');
+    ini_set('session.gc_divisor', '100');
+} else {
+    log_error('Cannot create the session folder ' . $sessionDir . ' – using the server default.');
 }
 
 // Session

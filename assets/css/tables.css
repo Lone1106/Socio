@@ -47,3 +47,6 @@
 }
 .inline-form label { font-size: .8rem; font-weight: 600; }
 .inline-form .btn { align-self: flex-start; margin-top: .25rem; }
+.inline-form { text-align: left; }
+.right .inline-form { margin-left: auto; }
+.inline-actions { display: flex; flex-wrap: wrap; gap: .5rem; }

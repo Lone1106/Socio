@@ -9,3 +9,8 @@ Options -Indexes
         Deny from all
     </IfModule>
 </FilesMatch>
+
+# Browsers must treat the files as the image type they are served as – never guess (e.g. as HTML)
+<IfModule mod_headers.c>
+    Header set X-Content-Type-Options "nosniff"
+</IfModule>

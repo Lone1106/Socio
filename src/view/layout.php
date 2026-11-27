@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+defined('APP_ROOT') || exit; // only via index.php – never called directly
 
 /*
  * Page layout: <head> with stylesheets/scripts, the app shell (sidebar + main) and the login page frame.
@@ -17,7 +18,7 @@ const STYLESHEETS = [
 ];
 
 /** Scripts (all small, independent, loaded with defer). */
-const SCRIPTS = ['theme', 'confirm', 'forms', 'nav', 'upload'];
+const SCRIPTS = ['theme', 'confirm', 'forms', 'nav', 'upload', 'exposure'];
 
 /** URL of a file in assets/ with its modification time as cache buster. */
 function asset(string $path): string

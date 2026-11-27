@@ -28,3 +28,9 @@ Options -Indexes
         Deny from all
     </IfModule>
 </FilesMatch>
+
+# Browsers request /favicon.ico automatically – serve it from assets/ instead of keeping a copy in the root
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^favicon\.ico$ assets/favicon/favicon.ico [L]
+</IfModule>

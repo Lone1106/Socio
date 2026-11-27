@@ -1,4 +1,5 @@
 <?php
+defined('APP_ROOT') || exit; // only via index.php – never called directly
 /**
  * HTML e-mail template (table layout + inline styles for maximum mail client compatibility).
  * Available variables: $title, $greeting, $lines, $code, $after, $note, $club, $color, $lang

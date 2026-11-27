@@ -1,13 +1,14 @@
 <?php
 declare(strict_types=1);
+defined('APP_ROOT') || exit; // only via index.php – never called directly
 
-// User management: administrators and read-only users. Adding users and changing roles require
-// the current password, so a hijacked session alone can't create or promote a backdoor account.
+// User management: administrators and read-only users. Adding, deleting and changing roles require the current
+// password, so a hijacked session alone can't create or promote a backdoor account or remove the real administrators.
 
 $me = current_user();
 $errors = [];
 $v = ['name' => '', 'email' => '', 'role' => 'admin'];
-$reauthOk = fn() => password_verify((string)($_POST['current_password'] ?? ''), $me['password_hash']);
+$reauthOk = fn() => verify_current_password((string)($_POST['current_password'] ?? ''));
 
 if (is_post()) {
     $action = post('action');
@@ -19,6 +20,10 @@ if (is_post()) {
     }
 
     if ($action === 'delete' && $target) {
+        if (!$reauthOk()) {
+            flash('error', t('Your current password is incorrect.'));
+            redirect('users');
+        }
         db()->prepare('DELETE FROM users WHERE id = ?')->execute([$target['id']]);
         audit('user.deleted', 'user', (int)$target['id'], $target['name']);
         flash('success', t('User "{name}" deleted.', ['name' => $target['name']]));
@@ -85,18 +90,15 @@ layout_header(t('Users'), 'users');
             <tr>
                 <td><?= e($u['name']) ?><?= $self ? ' <span class="badge">' . e(t('you')) . '</span>' : '' ?></td>
                 <td><?= e($u['email']) ?></td>
-                <td>
-                    <?php if ($self): ?>
-                        <span class="badge badge-passive"><?= e(role_label($u['role'])) ?></span>
-                    <?php else: ?>
+                <td><span class="badge<?= $u['role'] === 'admin' ? ' badge-passive' : '' ?>"><?= e(role_label($u['role'])) ?></span></td>
+                <td class="muted"><?= e(format_datetime($u['last_login_at'])) ?></td>
+                <td class="right">
+                    <?php if (!$self): ?>
                         <details class="role-details">
-                            <summary>
-                                <span class="badge <?= $u['role'] === 'admin' ? 'badge-passive' : '' ?>"><?= e(role_label($u['role'])) ?></span>
-                                <span class="role-change"><?= e(t('Change role')) ?><span class="visually-hidden">: <?= e($u['name']) ?></span></span>
-                            </summary>
+                            <summary><span class="role-change"><?= e(t('Manage')) ?><span class="visually-hidden">: <?= e($u['name']) ?></span></span></summary>
+                            <?php /* One form for both actions – they share the password field. Enter = the first button (Save). */ ?>
                             <form method="post" class="inline-form">
                                 <?= csrf_field() ?>
-                                <input type="hidden" name="action" value="role">
                                 <input type="hidden" name="id" value="<?= (int)$u['id'] ?>">
                                 <label for="role-<?= (int)$u['id'] ?>"><?= e(t('Role')) ?></label>
                                 <select id="role-<?= (int)$u['id'] ?>" name="role">
@@ -106,20 +108,13 @@ layout_header(t('Users'), 'users');
                                 </select>
                                 <label for="pw-<?= (int)$u['id'] ?>"><?= e(t('Your current password')) ?></label>
                                 <input id="pw-<?= (int)$u['id'] ?>" type="password" name="current_password" required autocomplete="current-password">
-                                <button type="submit" class="btn btn-primary btn-sm"><?= e(t('Save')) ?></button>
+                                <div class="inline-actions">
+                                    <button type="submit" name="action" value="role" class="btn btn-primary btn-sm"><?= e(t('Save role')) ?></button>
+                                    <button type="submit" name="action" value="delete" class="btn btn-danger btn-sm"
+                                            data-confirm="<?= e(t('Really delete user {name}?', ['name' => $u['name']])) ?>"><?= e(t('Delete user')) ?></button>
+                                </div>
                             </form>
                         </details>
-                    <?php endif; ?>
-                </td>
-                <td class="muted"><?= e(format_datetime($u['last_login_at'])) ?></td>
-                <td class="right">
-                    <?php if (!$self): ?>
-                        <form method="post" data-confirm="<?= e(t('Really delete user {name}?', ['name' => $u['name']])) ?>">
-                            <?= csrf_field() ?>
-                            <input type="hidden" name="action" value="delete">
-                            <input type="hidden" name="id" value="<?= (int)$u['id'] ?>">
-                            <button type="submit" class="btn btn-danger btn-sm"><?= e(t('Delete')) ?><span class="visually-hidden">: <?= e($u['name']) ?></span></button>
-                        </form>
                     <?php endif; ?>
                 </td>
             </tr>
