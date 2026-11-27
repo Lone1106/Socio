@@ -1,0 +1,17 @@
+/* =====================================================================
+   Change log list (change log page and member history) and read-only member details
+   ===================================================================== */
+.audit-list { list-style: none; margin: 0; padding: 0; }
+.audit-list > li { padding: .75rem 0; border-bottom: 1px solid var(--border); }
+.audit-list > li:first-child { padding-top: 0; }
+.audit-list > li:last-child { border-bottom: 0; padding-bottom: 0; }
+.audit-head { display: flex; flex-wrap: wrap; gap: .35rem .6rem; align-items: baseline; }
+.audit-meta { margin-top: .1rem; }
+.audit-details { margin: .35rem 0 0; padding-left: 1.1rem; color: var(--text-soft); overflow-wrap: anywhere; }
+
+/* Read-only member details (member_view): label above value, two columns */
+.detail-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem 1.5rem; margin: 0; }
+.detail-list > div.wide { grid-column: 1 / -1; }
+.detail-list dt { font-size: .8rem; font-weight: 600; color: var(--muted); margin-bottom: .15rem; }
+.detail-list dd { margin: 0; overflow-wrap: anywhere; }
+@media (max-width: 600px) { .detail-list { grid-template-columns: 1fr; } }

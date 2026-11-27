@@ -1,0 +1,21 @@
+/* =====================================================================
+   Feedback – alert boxes and status badges
+   ===================================================================== */
+.alert { padding: .75rem 1rem; border-radius: 8px; margin-bottom: 1rem; border: 1px solid; }
+.alert-success { background: var(--alert-success-bg); border-color: var(--alert-success-border); color: var(--alert-success-text); }
+.alert-error   { background: var(--alert-error-bg);   border-color: var(--alert-error-border);   color: var(--alert-error-text); }
+.alert-warning { background: var(--alert-warning-bg); border-color: var(--alert-warning-border); color: var(--alert-warning-text); }
+.alert-info    { background: var(--alert-info-bg);    border-color: var(--alert-info-border);    color: var(--alert-info-text); }
+.alert ul { margin: .4rem 0 .6rem; padding-left: 1.2rem; }
+.alert a { color: inherit; text-decoration: underline; }
+.alert .btn { color: var(--text); }
+
+.badge {
+    display: inline-block; padding: .1rem .55rem; border-radius: 999px; font-size: .78rem; font-weight: 600;
+    background: var(--badge-bg); color: var(--badge-text);
+}
+.badge-active   { background: var(--badge-active-bg);   color: var(--badge-active-text); }
+.badge-passive  { background: var(--badge-passive-bg);  color: var(--badge-passive-text); }
+.badge-honorary { background: var(--badge-honorary-bg); color: var(--badge-honorary-text); }
+.badge-former   { background: var(--badge-former-bg);   color: var(--badge-former-text); }
+.badge-warn     { background: var(--badge-warn-bg);     color: var(--badge-warn-text); }

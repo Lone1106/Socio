@@ -1,0 +1,30 @@
+# Socio – Apache configuration
+DirectoryIndex index.php
+Options -Indexes
+
+# Block hidden files/folders (.git, .ddev, .env …)
+<IfModule mod_alias.c>
+    RedirectMatch 404 /\.(?!well-known)
+</IfModule>
+
+# Block direct access to database files, markdown and sql files anywhere
+<FilesMatch "\.(sqlite|sqlite3|db|sql|md|log|ya?ml|key)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+# Never serve the configuration files
+<FilesMatch "^config(\.sample)?\.php$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>

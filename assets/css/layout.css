@@ -1,0 +1,41 @@
+/* =====================================================================
+   Layout – app shell (sidebar + main column), page footer, club brand
+   ===================================================================== */
+.app { display: flex; min-height: 100vh; }
+
+.main-col { flex: 1; min-width: 0; display: flex; flex-direction: column; min-height: 100vh; }
+.content { flex: 1 0 auto; width: 100%; max-width: 1200px; min-width: 0; padding: 2rem 2.5rem 1.5rem; }
+
+/* "Made by" – small footer in the bottom right corner (in the page flow, never covers content) */
+.credit { margin-top: auto; padding: .5rem 1rem .75rem; text-align: right; font-size: .75rem; color: var(--muted); }
+.credit a { color: inherit; }
+.credit a:hover, .credit a:focus-visible { color: var(--primary-text); text-decoration: underline; }
+
+/* Club brand (logo or initial + name) */
+.brand { display: flex; align-items: center; gap: .65rem; font-weight: 700; font-size: 1.05rem; color: var(--text); }
+.brand img { width: 40px; height: 40px; object-fit: contain; border-radius: 8px; }
+.brand-initial {
+    width: 40px; height: 40px; border-radius: 10px; background: var(--primary); color: #fff;
+    display: grid; place-items: center; font-size: 1.2rem;
+}
+.brand-link { display: inline-block; border-radius: 8px; }
+.brand-link:hover { text-decoration: none; }
+
+/* Square icon button (menu, close, theme, sign out) */
+.icon-btn {
+    display: inline-grid; place-items: center; width: 38px; height: 38px; flex-shrink: 0; padding: 0;
+    border: 0; border-radius: 8px; background: transparent; color: var(--text-soft); cursor: pointer;
+    transition: background .15s, color .15s;
+}
+.icon-btn:hover, .icon-btn:focus-visible { background: var(--surface-hover); color: var(--text); }
+.icon-btn:focus-visible { outline-offset: 0; }
+.icon-btn .icon { width: 20px; height: 20px; }
+
+/* Dark mode toggle: show the moon in light mode, the sun in dark mode */
+.theme-toggle .i-sun { display: none; }
+:root[data-theme="dark"] .theme-toggle .i-sun { display: block; }
+:root[data-theme="dark"] .theme-toggle .i-moon { display: none; }
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .theme-toggle .i-sun { display: block; }
+    :root:not([data-theme="light"]) .theme-toggle .i-moon { display: none; }
+}

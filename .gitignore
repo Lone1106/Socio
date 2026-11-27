@@ -1,0 +1,6 @@
+/data/*.sqlite*
+/uploads/logo-*
+.DS_Store
+/config.php
+/data/logs/
+/data/encryption.key

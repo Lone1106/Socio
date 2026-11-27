@@ -1,0 +1,10 @@
+/* =====================================================================
+   CSV import – mode selection and result summary
+   ===================================================================== */
+.import-summary { display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem; }
+.import-summary .stat { flex: 1 1 140px; }
+.import-errors { max-height: 320px; overflow-y: auto; }
+.import-errors li + li { margin-top: .25rem; }
+fieldset.radio-group { border: 0; padding: 0; margin: 0; min-width: 0; }
+.radio-group { display: flex; flex-direction: column; gap: .25rem; }
+.radio-group .help { margin: .25rem 0 0 1.6rem; }

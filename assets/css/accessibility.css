@@ -1,0 +1,33 @@
+/* =====================================================================
+   Accessibility – focus styles, skip link, screen-reader-only text,
+   reduced motion and Windows high-contrast mode
+   ===================================================================== */
+
+/* Visible focus ring for keyboard users only (mouse clicks don't show it on buttons) */
+:focus { outline: none; }
+:focus-visible { outline: 2px solid var(--primary-text); outline-offset: 2px; border-radius: 4px; }
+
+/* "Skip to content" – appears with the first Tab press */
+.skip-link {
+    position: absolute; left: 1rem; top: -100px; z-index: 100; padding: .6rem 1rem; border-radius: 8px;
+    background: var(--text); color: var(--bg); font-weight: 600;
+}
+.skip-link:focus { top: 1rem; text-decoration: none; }
+
+/* Hidden visually, still read by screen readers */
+.visually-hidden {
+    position: absolute !important; width: 1px; height: 1px; overflow: hidden;
+    clip: rect(0 0 0 0); white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        transition-duration: .01ms !important; animation-duration: .01ms !important; scroll-behavior: auto !important;
+    }
+}
+
+/* Windows high-contrast / forced colours: keep focus and selection visible */
+@media (forced-colors: active) {
+    .sidebar nav a.active, .pagination a[aria-current] { outline: 2px solid CanvasText; }
+    .btn, .icon-btn, .badge { border: 1px solid ButtonText; }
+}
