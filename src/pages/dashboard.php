@@ -15,7 +15,7 @@ $recent = db()->query('SELECT * FROM members WHERE deleted_at IS NULL AND anonym
 $missingPrivacyCount = (int)db()->query("SELECT COUNT(*) FROM members WHERE deleted_at IS NULL AND privacy_accepted_at IS NULL AND status != 'former'")->fetchColumn();
 $missingPrivacy = db()->query("SELECT * FROM members
     WHERE deleted_at IS NULL AND privacy_accepted_at IS NULL AND status != 'former'
-    ORDER BY last_name COLLATE NOCASE, first_name COLLATE NOCASE LIMIT 8")->fetchAll();
+    ORDER BY last_name COLLATE ALPHA, first_name COLLATE ALPHA LIMIT 8")->fetchAll();
 
 $retentionDue = is_admin() ? retention_due_count() : 0;
 

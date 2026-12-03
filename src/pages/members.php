@@ -43,8 +43,13 @@ $pages = max(1, (int)ceil($total / PER_PAGE));
 $page = min($pages, max(1, (int)query('page')));
 
 // $sort and $dir are whitelisted above
-$sortExpr = $sort === 'member_no' ? 'CAST(member_no AS INTEGER) ' . $dir . ', member_no' : $sort;
-$order = "$sortExpr COLLATE NOCASE $dir" . ($sort !== 'last_name' ? ', last_name COLLATE NOCASE' : '') . ', first_name COLLATE NOCASE';
+// Text alphabetically (umlauts with their base letter), dates and status keys as stored
+$sortExpr = match ($sort) {
+    'member_no'                => "CAST(member_no AS INTEGER) $dir, member_no",
+    'last_name', 'email', 'city' => "$sort COLLATE ALPHA",
+    default                    => $sort,
+};
+$order = "$sortExpr $dir" . ($sort !== 'last_name' ? ', last_name COLLATE ALPHA' : '') . ', first_name COLLATE ALPHA';
 $st = db()->prepare("SELECT * FROM members $whereSql ORDER BY $order LIMIT " . PER_PAGE . ' OFFSET ' . (($page - 1) * PER_PAGE));
 $st->execute($args);
 $members = $st->fetchAll();

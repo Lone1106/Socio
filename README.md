@@ -38,7 +38,9 @@ PHP and Apache – upload the files via FTP and you're done.
 | `setup_password` | Required for the initial setup (min. 10 characters) – can be removed afterwards |
 | `force_https` | Redirect to HTTPS (recommended) |
 | `data_dir` | Folder for database, encryption key, sessions and logs – ideally outside the web root (default: `data/`) |
-| `client_ip_header` | Only behind a proxy/CDN: header with the visitor's IP, e.g. `CF-Connecting-IP` (for the sign-in limits) |
+| `client_ip_header` | Only behind a proxy/CDN: header with the visitor's IP, e.g. `CF-Connecting-IP` (for the sign-in limits; also makes the proxy's `X-Forwarded-Proto` count) |
+| `base_url` | Public address, e.g. `https://members.example.org` – for the HTTPS redirect and the default sender. Recommended (default: taken from the request) |
+| `timezone` | Time zone for dates and the change log (default: `Europe/Berlin`) |
 | `mail.transport` | `mail` (PHP mail()) or `smtp` with `mail.smtp.host/port/encryption/username/password` |
 | `mail.from`, `mail.from_name` | Sender (default: `noreply@<domain>` / club name) |
 

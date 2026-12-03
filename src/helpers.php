@@ -46,8 +46,37 @@ function now(): string
 function is_https(): bool
 {
     return (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
-        || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https')
-        || (($_SERVER['SERVER_PORT'] ?? '') === '443');
+        || (($_SERVER['SERVER_PORT'] ?? '') === '443')
+        // Set by a proxy that handles HTTPS – any visitor could send it too, so it only counts if a proxy can have set it
+        || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https' && request_via_proxy());
+}
+
+/**
+ * Can this request have come through a proxy or CDN? Yes if one is configured (config.php → client_ip_header), or if
+ * the connection comes from this server or the local network – where hosting providers put their own proxies.
+ */
+function request_via_proxy(): bool
+{
+    if ((string)config('client_ip_header', '') !== '') {
+        return true;
+    }
+    $ip = (string)($_SERVER['REMOTE_ADDR'] ?? '');
+    return filter_var($ip, FILTER_VALIDATE_IP) !== false
+        && filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) === false;
+}
+
+/**
+ * Host name of the site (with port, if any) for redirects and e-mails: from config.php → base_url if set – visitors
+ * can send any Host header – otherwise from the request. Null if the request's host isn't a plain host name.
+ */
+function app_host(): ?string
+{
+    $base = parse_url((string)config('base_url', ''));
+    if (!empty($base['host'])) {
+        return strtolower($base['host'] . (isset($base['port']) ? ':' . $base['port'] : ''));
+    }
+    $host = (string)($_SERVER['HTTP_HOST'] ?? $_SERVER['SERVER_NAME'] ?? '');
+    return preg_match('/^[a-z0-9.-]+(:\d+)?$/i', $host) ? strtolower($host) : null;
 }
 
 // ---------------------------------------------------------------- flash messages
@@ -127,6 +156,41 @@ function format_datetime(?string $date): string
     }
     $ts = strtotime($date);
     return $ts ? date(lang() === 'de' ? 'd.m.Y, H:i' : 'd M Y, H:i', $ts) : $date;
+}
+
+/**
+ * LIKE pattern for a case-insensitive "contains" search: use it as `fold(column) LIKE :q ESCAPE '\'` (fold() is
+ * registered in db.php). % and _ typed by the user are matched literally.
+ */
+function like_contains(string $search): string
+{
+    return '%' . addcslashes(mb_strtolower($search), '%_\\') . '%';
+}
+
+/**
+ * Compare two texts the way people sort names and titles: case-insensitive, letters with umlauts or accents next to
+ * their base letter ("Özdemir" with O, not after Z; ß as ss). Registered as SQLite collation ALPHA in db.php
+ * (ORDER BY last_name COLLATE ALPHA). Uses the intl extension if installed, otherwise the table in alpha_key().
+ */
+function compare_alphabetically(string $a, string $b): int
+{
+    static $collator = null;
+    $collator ??= class_exists('Collator') ? new Collator('root') : false;
+    $result = $collator ? $collator->compare($a, $b) : false;
+    return $result !== false ? $result : [alpha_key($a), $a] <=> [alpha_key($b), $b];
+}
+
+/** Sort key without intl: lower case, letters with diacritics replaced by their base letters. */
+function alpha_key(string $s): string
+{
+    static $map = null;
+    $map ??= array_combine(
+        mb_str_split('àáâãäåāąăçćčďđèéêëēęěğìíîïīıłľĺñńňòóôõöøōőŕřśšşșťțùúûüūůűýÿźżž'),
+        ['a', 'a', 'a', 'a', 'a', 'a', 'a', 'a', 'a', 'c', 'c', 'c', 'd', 'd', 'e', 'e', 'e', 'e', 'e', 'e', 'e', 'g',
+         'i', 'i', 'i', 'i', 'i', 'i', 'l', 'l', 'l', 'n', 'n', 'n', 'o', 'o', 'o', 'o', 'o', 'o', 'o', 'o', 'r', 'r',
+         's', 's', 's', 's', 't', 't', 'u', 'u', 'u', 'u', 'u', 'u', 'u', 'y', 'y', 'z', 'z', 'z']
+    ) + ['ß' => 'ss', 'æ' => 'ae', 'œ' => 'oe', 'þ' => 'th'];
+    return strtr(mb_strtolower($s), $map);
 }
 
 function valid_date(string $value): bool

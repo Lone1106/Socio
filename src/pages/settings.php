@@ -14,12 +14,9 @@ if (is_post()) {
         if ($name === '' || mb_strlen($name) > 120) {
             $errors['club_name'] = t('Please enter a club name (max. 120 characters).');
         }
+        // Any colour works: accent_colors() uses it at a fixed lightness, so text stays readable
         if (!preg_match('/^#[0-9a-fA-F]{6}$/', $color)) {
             $errors['primary_color'] = t('Invalid colour.');
-        } elseif (($ratio = contrast_ratio($color, '#ffffff')) < 4.5) {
-            // Buttons use white text on the accent colour – keep it readable (WCAG AA)
-            $errors['primary_color'] = t('This colour is too light: white text on it has a contrast of only {ratio}:1 (at least 4.5:1 is required). Please choose a darker colour.',
-                ['ratio' => number_format($ratio, 1)]);
         }
         if (!isset(LANGUAGES[$language])) {
             $errors['language'] = t('Invalid selection.');
@@ -93,13 +90,13 @@ layout_header(t('Settings'), 'settings');
     <?= csrf_field() ?>
     <input type="hidden" name="action" value="general">
 
-    <?php form_section_start(t('Club'), t('Club name, language and accent colour.')); ?>
+    <?php form_section_start(t('Club')); ?>
         <?php form_field('club_name', ['label' => t('Club name'), 'type' => 'text', 'required' => true, 'span' => 12], $val('club_name'), $errors['club_name'] ?? null); ?>
         <?php form_field('language', ['label' => t('Language'), 'type' => 'select', 'options' => LANGUAGES, 'option_lang' => ['en' => 'en', 'de' => 'de'], 'required' => true, 'span' => 6], $val('language', lang()), $errors['language'] ?? null); ?>
         <?php form_field('primary_color', ['label' => t('Accent colour'), 'type' => 'color', 'span' => 6], $val('primary_color', DEFAULT_COLOR), $errors['primary_color'] ?? null); ?>
     <?php form_section_end(); ?>
 
-    <?php form_section_start(t('Data protection'), t('How long data of former members is kept.')); ?>
+    <?php form_section_start(t('Data protection')); ?>
         <?php form_field('retention_years', ['label' => t('Retention period'), 'type' => 'select', 'span' => 6,
             'options' => array_map('t', RETENTION_OPTIONS) ,
             'help' => t('After this time (counted from the exit date) former members are listed on the dashboard for anonymisation. Check legal retention periods, e.g. for tax records.')],

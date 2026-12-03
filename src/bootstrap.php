@@ -14,10 +14,14 @@ define('IS_DEV', getenv('IS_DDEV_PROJECT') === 'true');
 error_reporting(E_ALL);
 ini_set('display_errors', IS_DEV ? '1' : '0');
 ini_set('log_errors', '1');
-date_default_timezone_set('Europe/Berlin');
 mb_internal_encoding('UTF-8');
 
 require __DIR__ . '/helpers.php';
+
+// Time zone for dates and the change log (config.php → timezone)
+$timezone = (string)config('timezone', 'Europe/Berlin');
+$timezoneValid = in_array($timezone, timezone_identifiers_list(), true);
+date_default_timezone_set($timezoneValid ? $timezone : 'Europe/Berlin');
 
 // Database folder – can be moved outside the web root via config.php ('data_dir')
 define('DATA_DIR', rtrim((string)config('data_dir', '') ?: APP_ROOT . '/data', '/'));
@@ -25,6 +29,9 @@ define('DATA_DIR', rtrim((string)config('data_dir', '') ?: APP_ROOT . '/data', '
 // Error log in data/logs/ (not reachable via URL, readable via SFTP)
 require __DIR__ . '/logging.php';
 log_init();
+if (!$timezoneValid) {
+    log_error("Unknown time zone '$timezone' in config.php (e.g. 'Europe/Berlin', 'Europe/London') – using Europe/Berlin.");
+}
 
 require __DIR__ . '/i18n.php';
 require __DIR__ . '/db.php';
@@ -58,8 +65,10 @@ set_exception_handler(function (Throwable $ex): void {
 
 // Enforce HTTPS (config.php → 'force_https')
 if (config('force_https', false) && !is_https() && PHP_SAPI !== 'cli') {
-    $host = $_SERVER['SERVER_NAME'] ?? $_SERVER['HTTP_HOST'] ?? '';
-    if (preg_match('/^[a-z0-9.-]+$/i', $host)) {
+    // To the host from base_url if configured; otherwise the request's host without the HTTP port
+    $host = config('base_url', '') !== '' ? app_host() : preg_replace('/:\d+$/', '', (string)app_host());
+    if ($host) {
+        header('Cache-Control: private'); // browsers may keep the redirect, shared caches must not
         header('Location: https://' . $host . ($_SERVER['REQUEST_URI'] ?? '/'), true, 301);
         exit;
     }

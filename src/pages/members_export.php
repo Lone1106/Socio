@@ -23,7 +23,7 @@ csv_write_row($out, array_column($fields, 'label'));
 if (!$template) {
     $privacy = in_array(query('privacy'), ['accepted', 'missing'], true) ? query('privacy') : '';
     [$whereSql, $args] = member_filter_sql(mb_substr(query('q'), 0, 100), query('status'), $privacy);
-    $st = db()->prepare("SELECT * FROM members $whereSql ORDER BY CAST(member_no AS INTEGER), member_no, last_name COLLATE NOCASE");
+    $st = db()->prepare("SELECT * FROM members $whereSql ORDER BY CAST(member_no AS INTEGER), member_no, last_name COLLATE ALPHA, first_name COLLATE ALPHA");
     $st->execute($args);
 
     $count = 0;

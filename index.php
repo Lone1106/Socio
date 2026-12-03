@@ -30,7 +30,7 @@ if (!in_array($page, $public, true)) {
         flash('error', t('You do not have permission for this action.'));
         redirect('dashboard');
     }
-    run_maintenance();
+    schedule_maintenance(); // housekeeping, after this page has been sent
 }
 
 if (is_post()) {

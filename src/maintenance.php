@@ -4,10 +4,39 @@ defined('APP_ROOT') || exit; // only via index.php – never called directly
 
 /*
  * Housekeeping that would normally be a cron job. Runs at most once per hour, triggered by a normal
- * page request of a signed-in user – so it works on simple webhosting without cron.
+ * page request of a signed-in user – so it works on simple webhosting without cron. It runs after that user's page
+ * has been sent (schedule_maintenance()), so nobody waits for it and an error in it never breaks a page.
  */
 
 const MAINTENANCE_INTERVAL = 3600;
+
+/**
+ * Run the housekeeping (if due) once the current page has been sent. With PHP-FPM or LiteSpeed the visitor gets the
+ * page right away; elsewhere it has arrived completely, only the connection stays open a little longer.
+ */
+function schedule_maintenance(): void
+{
+    if (time() - (int)setting('maintenance_at', '0') < MAINTENANCE_INTERVAL) {
+        return;
+    }
+    register_shutdown_function(static function (): void {
+        // Release the session first – it is locked while open, so the visitor's next click would wait for us
+        if (session_status() === PHP_SESSION_ACTIVE) {
+            session_write_close();
+        }
+        if (function_exists('fastcgi_finish_request')) {
+            fastcgi_finish_request();
+        } elseif (function_exists('litespeed_finish_request')) {
+            litespeed_finish_request();
+        }
+        ignore_user_abort(true);
+        try {
+            run_maintenance();
+        } catch (Throwable $ex) {
+            log_error('Maintenance failed', $ex); // the next run (in an hour) tries again
+        }
+    });
+}
 
 function run_maintenance(): void
 {
@@ -45,7 +74,7 @@ function run_maintenance(): void
     $db->prepare('DELETE FROM audit_log WHERE created_at < ?')->execute([date('Y-m-d H:i:s', strtotime('-' . AUDIT_RETENTION_DAYS . ' days'))]);
     $db->prepare('DELETE FROM login_codes WHERE expires_at < ?')->execute([time()]);
     $db->prepare('DELETE FROM login_throttle WHERE COALESCE(locked_until, 0) < ? AND window_start < ?')
-        ->execute([time(), time() - LOCK_SECONDS]);
+        ->execute([time(), time() - THROTTLE_DAY]); // rows of the daily lock must survive their whole window
 
     // 4. Old error log files and backup copies left behind
     log_cleanup();

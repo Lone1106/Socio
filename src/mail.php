@@ -60,9 +60,9 @@ function mail_from_address(): string
     if ($from !== '' && valid_email($from)) {
         return $from;
     }
-    $host = preg_replace('/:\d+$/', '', $_SERVER['SERVER_NAME'] ?? $_SERVER['HTTP_HOST'] ?? 'localhost');
-    $host = preg_replace('/^www\./', '', $host);
-    return 'noreply@' . (preg_match('/^[a-z0-9.-]+$/i', $host) ? $host : 'localhost');
+    // noreply@ the site's domain (from base_url if configured, see app_host())
+    $host = preg_replace(['/:\d+$/', '/^www\./'], '', app_host() ?? 'localhost');
+    return 'noreply@' . ($host ?: 'localhost');
 }
 
 function mail_from_name(): string

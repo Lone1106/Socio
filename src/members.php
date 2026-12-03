@@ -19,8 +19,7 @@ function member_field_definitions(): array
         'phone'               => ['label' => 'Phone', 'type' => 'tel', 'span' => 5],
         'joined_at'           => ['label' => 'Member since', 'type' => 'date', 'span' => 6],
         'left_at'             => ['label' => 'Exit date', 'type' => 'date', 'span' => 6, 'help' => 'From this date on, the status is set to "Former".'],
-        'privacy_accepted_at' => ['label' => 'Privacy policy accepted on', 'type' => 'date', 'today_button' => true, 'span' => 6,
-                                  'help' => 'Empty = not accepted yet.'],
+        'privacy_accepted_at' => ['label' => 'Privacy policy accepted on', 'type' => 'date', 'today_button' => true, 'span' => 6],
         'street'              => ['label' => 'Street', 'type' => 'text', 'span' => 12],
         'zip'                 => ['label' => 'ZIP code', 'type' => 'text', 'span' => 4],
         'city'                => ['label' => 'City', 'type' => 'text', 'span' => 8],
@@ -51,9 +50,9 @@ function member_fields(): array
 function member_sections(): array
 {
     return [
-        [t('Personal data'), t('Name of the member.'), ['first_name', 'last_name']],
-        [t('Contact & address'), t('How the club can reach the member.'), ['email', 'phone', 'street', 'zip', 'city']],
-        [t('Membership'), t('Member number, status, dates and privacy consent.'), ['member_no', 'status', 'joined_at', 'left_at', 'privacy_accepted_at']],
+        [t('Personal data'), '', ['first_name', 'last_name']],
+        [t('Contact & address'), '', ['email', 'phone', 'street', 'zip', 'city']],
+        [t('Membership'), '', ['member_no', 'status', 'joined_at', 'left_at', 'privacy_accepted_at']],
         [t('Bank details'), t('Optional. Stored encrypted and shown masked.'), ['iban']],
         [t('Notes'), t('Internal notes, only visible to administrators.'), ['notes']],
     ];
@@ -228,9 +227,10 @@ function member_filter_sql(string $q, string $status, string $privacy = '', bool
         $args += $params;
     }
     if ($q !== '') {
-        $where[] = "(first_name LIKE :q OR last_name LIKE :q OR (first_name || ' ' || last_name) LIKE :q
-                     OR email LIKE :q OR member_no LIKE :q OR city LIKE :q OR phone LIKE :q)";
-        $args[':q'] = '%' . $q . '%';
+        $like = fn(string $col) => "fold($col) LIKE :q ESCAPE '\\'";
+        $where[] = '(' . implode(' OR ', array_map($like, ['first_name', 'last_name', "first_name || ' ' || last_name",
+                                                         'email', 'member_no', 'city', 'phone'])) . ')';
+        $args[':q'] = like_contains($q);
     }
     if ($status !== '' && isset(member_statuses()[$status])) {
         $where[] = 'status = :status';
@@ -251,8 +251,8 @@ function find_duplicates(array $data, ?int $excludeId = null): array
 {
     $st = db()->prepare("SELECT * FROM members
         WHERE deleted_at IS NULL AND anonymised_at IS NULL AND id != :id
-          AND ((:email != '' AND lower(email) = lower(:email))
-               OR (lower(first_name) = lower(:first) AND lower(last_name) = lower(:last)))
+          AND ((:email != '' AND fold(email) = fold(:email))
+               OR (fold(first_name) = fold(:first) AND fold(last_name) = fold(:last)))
         LIMIT 5");
     $st->execute([':id' => $excludeId ?? 0, ':email' => $data['email'] ?? '', ':first' => $data['first_name'] ?? '', ':last' => $data['last_name'] ?? '']);
     return $st->fetchAll();

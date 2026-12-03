@@ -29,6 +29,14 @@ return [
     // forged by anyone if no proxy sets it.
     'client_ip_header' => '',
 
+    // Public address of the app, e.g. 'https://members.example.org' (with the folder, if the app runs in one).
+    // Used for the redirect to HTTPS and the default sender address. Recommended: when empty, these are taken from the
+    // address in the visitor's request, which a visitor can choose freely.
+    'base_url' => '',
+
+    // Time zone for dates and the change log, e.g. 'Europe/Berlin', 'Europe/Vienna', 'Europe/London'
+    'timezone' => 'Europe/Berlin',
+
     'mail' => [
         // Sender address. Empty = noreply@<your-domain>
         'from'      => '',
@@ -44,7 +52,6 @@ return [
             'encryption' => 'tls',      // 'tls' (STARTTLS, usually port 587), 'ssl' (usually port 465) or 'none'
             'username'   => '',
             'password'   => '',
-            'timeout'    => 15,
         ],
     ],
 ];

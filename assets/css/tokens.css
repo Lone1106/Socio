@@ -5,7 +5,7 @@
    ===================================================================== */
 :root {
     color-scheme: light;
-    --primary: #4b57e0;          /* fallback – overridden by the club's accent colour */
+    --primary: #4b57e0;          /* Socio purple – replaced by the accent colour setting */
     --radius: 10px;
     --font: "Sora", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 
@@ -28,7 +28,10 @@
     --control-border: #868e99; /* input/button borders (≥ 3:1, WCAG 1.4.11) */
     --control-border-hover: #5f6673;
 
-    /* Accent (the --primary colour itself is set by the club setting, see layout.php) */
+    /* Accent: --primary and --primary-dark-theme are set on <html> from the accent colour setting (accent_colors() in
+       src/settings.php, always at the same lightness – readable with white text on it and as text on the backgrounds).
+       Colours derived from them must be declared on :root (= <html>), so they follow the setting. */
+    --primary-dark-theme: color-mix(in srgb, var(--primary) 60%, #fff);
     --primary-text: var(--primary); /* links and accent text */
     --primary-soft: color-mix(in srgb, var(--primary) 10%, transparent); /* active menu item */
     --primary-ring: color-mix(in srgb, var(--primary) 15%, transparent); /* soft glow around focused inputs */

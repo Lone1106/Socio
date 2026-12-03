@@ -69,7 +69,7 @@ if (is_post()) {
     }
 }
 
-$users = db()->query('SELECT id, name, email, role, last_login_at FROM users ORDER BY name COLLATE NOCASE')->fetchAll();
+$users = db()->query('SELECT id, name, email, role, last_login_at FROM users ORDER BY name COLLATE ALPHA')->fetchAll();
 $roleOptions = array_map('t', ROLES);
 
 layout_header(t('Users'), 'users');
@@ -141,7 +141,7 @@ layout_header(t('Users'), 'users');
         <?php form_field('password_confirm', ['label' => t('Repeat password'), 'type' => 'password', 'required' => true], ''); ?>
     <?php form_section_end(); ?>
 
-    <?php form_section_start(t('Confirmation'), t('Required to confirm this action.'), 3); ?>
+    <?php form_section_start(t('Confirmation'), '', 3); ?>
         <?php form_field('current_password', ['label' => t('Your current password'), 'type' => 'password', 'required' => true], '', $errors['current_password'] ?? null); ?>
     <?php form_section_end(); ?>
 

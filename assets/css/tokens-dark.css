@@ -6,20 +6,20 @@
    ===================================================================== */
 :root[data-theme="dark"] {
     color-scheme: dark;
-    --bg: #0f1115;
-    --surface: #171a21;
-    --surface-2: #1d2129;
-    --surface-hover: #252a34;
-    --control-bg: #12151b;
-    --code-bg: #252a34;
-    --text: #e6e8ec;
-    --text-soft: #c4c9d2;
-    --muted: #9aa3af;
-    --placeholder: #8b93a0;
-    --border: #2a2f39;
-    --control-border: #6b7380;
-    --control-border-hover: #9aa3af;
-    --primary-text: color-mix(in srgb, var(--primary) 60%, #fff);
+    --bg: #121212;
+    --surface: #1a1a1a;
+    --surface-2: #202020;
+    --surface-hover: #292929;
+    --control-bg: #0d0d0d;
+    --code-bg: #292929;
+    --text: #f5f5f5;
+    --text-soft: #d4d4d4;
+    --muted: #a3a3a3;
+    --placeholder: #8a8a8a;
+    --border: #2e2e2e;
+    --control-border: #6e6e6e;
+    --control-border-hover: #a3a3a3;
+    --primary-text: var(--primary-dark-theme); /* the accent lightened for dark backgrounds, see accent_colors() */
     --primary-soft: color-mix(in srgb, var(--primary) 22%, transparent);
     --primary-ring: color-mix(in srgb, var(--primary) 35%, transparent);
     --danger: #f87171;
@@ -39,42 +39,42 @@
     --alert-info-bg: #0f1d3a;
     --alert-info-border: #1e3a8a;
     --alert-info-text: #93c5fd;
-    --badge-bg: #2a2f39;
-    --badge-text: #c4c9d2;
+    --badge-bg: #2e2e2e;
+    --badge-text: #d4d4d4;
     --badge-active-bg: #12301f;
     --badge-active-text: #86efac;
     --badge-passive-bg: #0c2a3d;
     --badge-passive-text: #7dd3fc;
     --badge-honorary-bg: #33240a;
     --badge-honorary-text: #fcd34d;
-    --badge-former-bg: #2a2f39;
-    --badge-former-text: #c4c9d2;
+    --badge-former-bg: #2e2e2e;
+    --badge-former-text: #d4d4d4;
     --badge-warn-bg: #3a1f0e;
     --badge-warn-text: #fdba74;
     --shadow: 0 1px 2px rgba(0, 0, 0, .4);
     --shadow-drawer: 8px 0 30px rgba(0, 0, 0, .5);
     --backdrop: rgba(0, 0, 0, .6);
-    --checker-a: #252a34;
-    --checker-b: #1d2129;
+    --checker-a: #292929;
+    --checker-b: #202020;
 }
 
 @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
         color-scheme: dark;
-        --bg: #0f1115;
-        --surface: #171a21;
-        --surface-2: #1d2129;
-        --surface-hover: #252a34;
-        --control-bg: #12151b;
-        --code-bg: #252a34;
-        --text: #e6e8ec;
-        --text-soft: #c4c9d2;
-        --muted: #9aa3af;
-        --placeholder: #8b93a0;
-        --border: #2a2f39;
-        --control-border: #6b7380;
-        --control-border-hover: #9aa3af;
-        --primary-text: color-mix(in srgb, var(--primary) 60%, #fff);
+        --bg: #121212;
+        --surface: #1a1a1a;
+        --surface-2: #202020;
+        --surface-hover: #292929;
+        --control-bg: #0d0d0d;
+        --code-bg: #292929;
+        --text: #f5f5f5;
+        --text-soft: #d4d4d4;
+        --muted: #a3a3a3;
+        --placeholder: #8a8a8a;
+        --border: #2e2e2e;
+        --control-border: #6e6e6e;
+        --control-border-hover: #a3a3a3;
+        --primary-text: var(--primary-dark-theme); /* the accent lightened for dark backgrounds, see accent_colors() */
         --primary-soft: color-mix(in srgb, var(--primary) 22%, transparent);
         --primary-ring: color-mix(in srgb, var(--primary) 35%, transparent);
         --danger: #f87171;
@@ -94,22 +94,22 @@
         --alert-info-bg: #0f1d3a;
         --alert-info-border: #1e3a8a;
         --alert-info-text: #93c5fd;
-        --badge-bg: #2a2f39;
-        --badge-text: #c4c9d2;
+        --badge-bg: #2e2e2e;
+        --badge-text: #d4d4d4;
         --badge-active-bg: #12301f;
         --badge-active-text: #86efac;
         --badge-passive-bg: #0c2a3d;
         --badge-passive-text: #7dd3fc;
         --badge-honorary-bg: #33240a;
         --badge-honorary-text: #fcd34d;
-        --badge-former-bg: #2a2f39;
-        --badge-former-text: #c4c9d2;
+        --badge-former-bg: #2e2e2e;
+        --badge-former-text: #d4d4d4;
         --badge-warn-bg: #3a1f0e;
         --badge-warn-text: #fdba74;
         --shadow: 0 1px 2px rgba(0, 0, 0, .4);
         --shadow-drawer: 8px 0 30px rgba(0, 0, 0, .5);
         --backdrop: rgba(0, 0, 0, .6);
-        --checker-a: #252a34;
-        --checker-b: #1d2129;
+        --checker-a: #292929;
+        --checker-b: #202020;
     }
 }

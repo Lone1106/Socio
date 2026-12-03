@@ -37,7 +37,7 @@ function theme(): string
 function html_head(string $title): void
 {
     ?><!DOCTYPE html>
-<html lang="<?= e(lang()) ?>"<?= theme() ? ' data-theme="' . theme() . '"' : '' ?>>
+<html lang="<?= e(lang()) ?>"<?= theme() ? ' data-theme="' . theme() . '"' : '' ?> style="<?= e(accent_css()) ?>">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -87,8 +87,12 @@ function club_brand(): void
 
 function credit(): string
 {
-    // Same text in every language on purpose
-    return '<a href="https://janrei.de" target="_blank" rel="noopener noreferrer">Made by Jan'
+    // Same text in every language on purpose. The logo (janrei.de) is drawn in the footer's text colour, so it suits
+    // the light and the dark theme and takes the accent colour on hover like the text.
+    return '<a href="https://janrei.de" target="_blank" rel="noopener noreferrer">Made by '
+         . '<svg class="credit-logo" viewBox="0 0 550 550" role="img" aria-label="Jan" focusable="false">'
+         . '<path fill="currentColor" fill-rule="evenodd" transform="matrix(2.583905 0 0 3.319226 -507.897094 -513.324357)" '
+         . 'd="M239.133,287.213L239.133,320.353L196.562,320.353L196.562,287.213L239.133,287.213ZM239.133,287.213L239.133,254.073L196.562,254.073L196.562,187.792L239.133,187.792L239.133,220.932L281.704,220.932L281.704,187.792L239.133,187.792L239.133,154.652L366.847,154.652L366.847,187.792L324.276,187.792L324.276,220.932L366.847,220.932L366.847,187.792L409.418,187.792L409.418,254.073L366.847,254.073L366.847,287.213L324.276,287.213L324.276,254.073L281.704,254.073L281.704,287.213L239.133,287.213ZM324.276,287.213L324.276,320.353L281.704,320.353L281.704,287.213L324.276,287.213ZM366.847,287.213L409.418,287.213L409.418,320.353L388.15,303.783L366.881,320.353L366.847,320.353L366.847,287.213Z"/></svg>'
          . '<span class="visually-hidden"> (' . e(t('opens in a new tab')) . ')</span></a>';
 }
 
@@ -128,7 +132,7 @@ function layout_header(string $title, string $active = ''): void
     ];
     html_head($title);
     ?>
-<body style="--primary: <?= e(primary_color()) ?>">
+<body>
 <a class="skip-link" href="#main"><?= e(t('Skip to content')) ?></a>
 <header class="topbar">
     <button type="button" class="icon-btn" data-nav-toggle aria-controls="sidebar" aria-expanded="false" aria-label="<?= e(t('Open menu')) ?>"><?= icon('menu') ?></button>
@@ -191,7 +195,7 @@ function auth_header(string $title): void
 {
     html_head($title);
     ?>
-<body class="auth" style="--primary: <?= e(primary_color()) ?>">
+<body class="auth">
 <a class="skip-link" href="#main"><?= e(t('Skip to content')) ?></a>
 <?= theme_toggle('auth-theme') ?>
 <div class="auth-wrap">

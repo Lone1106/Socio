@@ -147,7 +147,7 @@ layout_header(t('My account'), 'account');
     <?= csrf_field() ?>
     <input type="hidden" name="action" value="save">
 
-    <?php form_section_start(t('Account'), t('Your name and the address for login codes. A new address must be confirmed with a code sent to it.')); ?>
+    <?php form_section_start(t('Account'), t('A new address must be confirmed with a code sent to it.')); ?>
         <?php form_field('name', ['label' => t('Name'), 'type' => 'text', 'required' => true], $v['name'], $errors['name'] ?? null); ?>
         <?php form_field('email', ['label' => t('E-mail'), 'type' => 'email', 'required' => true], $v['email'], $errors['email'] ?? null); ?>
     <?php form_section_end(); ?>
@@ -157,7 +157,7 @@ layout_header(t('My account'), 'account');
         <?php form_field('new_password_confirm', ['label' => t('Repeat new password'), 'type' => 'password'], ''); ?>
     <?php form_section_end(); ?>
 
-    <?php form_section_start(t('Confirmation'), t('Required to save changes.')); ?>
+    <?php form_section_start(t('Confirmation')); ?>
         <?php form_field('current_password', ['label' => t('Current password'), 'type' => 'password', 'required' => true], '', $errors['current_password'] ?? null); ?>
     <?php form_section_end(); ?>
 

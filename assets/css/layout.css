@@ -8,7 +8,8 @@
 
 /* "Made by" – small footer in the bottom right corner (in the page flow, never covers content) */
 .credit { margin-top: auto; padding: .5rem 1rem .75rem; text-align: right; font-size: .75rem; color: var(--muted); }
-.credit a { color: inherit; }
+.credit a { color: inherit; display: inline-flex; align-items: center; gap: .35em; }
+.credit-logo { width: 1.3em; height: 1.3em; flex: none; }
 .credit a:hover, .credit a:focus-visible { color: var(--primary-text); text-decoration: underline; }
 
 /* Club brand (logo or initial + name) */

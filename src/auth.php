@@ -2,16 +2,17 @@
 declare(strict_types=1);
 defined('APP_ROOT') || exit; // only via index.php – never called directly
 
-const MAX_LOGIN_FAILS     = 8;     // wrong login codes + wrong passwords in re-checks before the account is locked
+const MAX_LOGIN_FAILS     = 5;     // wrong login codes + wrong passwords in re-checks per account within 24 h → locked for 24 h
 const IP_MAX_FAILS        = 10;    // failed sign-in attempts from one IP address before it is blocked
 const ACCOUNT_MAX_PW_FAILS = 50;   // wrong passwords for one account (from all IP addresses) before it is locked
-const LOCK_SECONDS        = 900;   // lock/block duration (15 min)
+const LOCK_SECONDS        = 900;   // block duration for IP addresses (15 min)
 const CODE_TTL            = 600;   // 2FA code lifetime (10 min)
 const CODE_MAX_ATTEMPTS   = 5;     // wrong codes before the code is invalidated
 const CODE_RESEND_WAIT    = 60;    // seconds between code e-mails
 const CODE_MAX_SENDS      = 5;     // codes per login attempt
 const SESSION_IDLE        = 3600;  // auto logout after 60 min of inactivity
 const MIN_PASSWORD_LENGTH = 10;
+const THROTTLE_DAY        = 86400; // window of the daily account lock (the longest throttling window)
 
 /**
  * Roles: 'admin' can do everything, 'viewer' can only look at the dashboard, members and member details
@@ -87,31 +88,34 @@ function password_problem(string $password, string $confirm): ?string
 /** One generic message for every failure so attackers can't tell whether an account exists or is locked. */
 function login_failed_message(): string
 {
-    return t('Sign-in failed. Please check your e-mail address and password. After repeated failed attempts, sign-in is blocked for {minutes} minutes.',
-        ['minutes' => intdiv(LOCK_SECONDS, 60)]);
+    return t('Sign-in failed. Please check your e-mail address and password. After repeated failed attempts, sign-in is blocked temporarily – for up to a day.');
 }
 
-/** Account locked – by wrong codes / password re-checks, or by many wrong passwords from different IP addresses? */
+/**
+ * Account locked – by MAX_LOGIN_FAILS wrong codes / password re-checks within a day, or by many wrong passwords from
+ * different IP addresses? (users.locked_until is no longer set by the app; it is still honoured for older locks.)
+ */
 function is_locked(array $user): bool
 {
     return ($user['locked_until'] && (int)$user['locked_until'] > time())
-        || (isset($user['id']) && throttle_locked('pw:' . $user['id']));
+        || (isset($user['id']) && (throttle_locked('pw:' . $user['id']) || throttle_locked('fail:' . $user['id'])));
 }
 
-/** Count a wrong login code or a wrong password in a re-check; locks the account when the limit is reached. */
+/**
+ * Count a wrong login code or a wrong password in a re-check. After MAX_LOGIN_FAILS within 24 hours the account is
+ * locked for 24 hours – a 6-digit code then allows a handful of guesses a day. A successful sign-in resets the count.
+ */
 function register_login_failure(int $userId): void
 {
-    db()->prepare('UPDATE users SET failed_logins = failed_logins + 1 WHERE id = ?')->execute([$userId]);
-    db()->prepare('UPDATE users SET failed_logins = 0, locked_until = ? WHERE id = ? AND failed_logins >= ?')
-        ->execute([time() + LOCK_SECONDS, $userId, MAX_LOGIN_FAILS]);
+    throttle_hit('fail:' . $userId, MAX_LOGIN_FAILS, THROTTLE_DAY);
 }
 
 // ---------------------------------------------------------------- throttling
 //
 // Wrong passwords block the IP address they come from, not the account – otherwise anyone who knows an
 // administrator's e-mail address could keep them locked out. Only many wrong passwords from different
-// addresses (ACCOUNT_MAX_PW_FAILS) lock the account itself. Wrong login codes lock the account right away
-// (MAX_LOGIN_FAILS), since entering a code requires the password.
+// addresses (ACCOUNT_MAX_PW_FAILS) lock the account itself. Wrong login codes count against the account itself
+// (MAX_LOGIN_FAILS within a day lock it for a day), since entering a code requires the password.
 // Behind a proxy/CDN all visitors would share the proxy's address – see 'client_ip_header' in config.php.
 
 /** The visitor's IP address: REMOTE_ADDR, or the header named in config.php → client_ip_header (proxy/CDN). */
@@ -146,17 +150,21 @@ function throttle_locked(string $key): bool
     return (int)$st->fetchColumn() > time();
 }
 
-/** Count a failure for $key; it is blocked for LOCK_SECONDS when $max failures happen within LOCK_SECONDS. */
-function throttle_hit(string $key, int $max): void
+/**
+ * Count a failure for $key; it is blocked for $window seconds when $max failures happen within $window.
+ * Returns true if this hit blocked it.
+ */
+function throttle_hit(string $key, int $max, int $window = LOCK_SECONDS): bool
 {
     $now = time();
     $db = db();
     $db->prepare('INSERT OR IGNORE INTO login_throttle (key, fails, window_start) VALUES (?, 0, ?)')->execute([$key, $now]);
     $db->prepare('UPDATE login_throttle SET fails = 0, window_start = ? WHERE key = ? AND window_start < ?')
-        ->execute([$now, $key, $now - LOCK_SECONDS]);
+        ->execute([$now, $key, $now - $window]);
     $db->prepare('UPDATE login_throttle SET fails = fails + 1 WHERE key = ?')->execute([$key]);
-    $db->prepare('UPDATE login_throttle SET fails = 0, window_start = ?, locked_until = ? WHERE key = ? AND fails >= ?')
-        ->execute([$now, $now + LOCK_SECONDS, $key, $max]);
+    $st = $db->prepare('UPDATE login_throttle SET fails = 0, window_start = ?, locked_until = ? WHERE key = ? AND fails >= ?');
+    $st->execute([$now, $now + $window, $key, $max]);
+    return $st->rowCount() > 0;
 }
 
 function throttle_clear(string $key): void
@@ -291,6 +299,7 @@ function verify_login_code(string $code): true|string
     $_SESSION['last_seen'] = time();
     unset($_SESSION['csrf']);
     db()->prepare('UPDATE users SET last_login_at = ?, failed_logins = 0, locked_until = NULL WHERE id = ?')->execute([now(), $uid]);
+    throttle_clear('fail:' . $uid);
     throttle_clear('pw:' . $uid);
     throttle_clear(client_ip_key());
     audit('user.login', 'user', $uid, $user['name'], [], $user);
@@ -306,9 +315,6 @@ function verify_current_password(string $password): bool
 {
     $user = current_user();
     if (password_verify($password, $user['password_hash'])) {
-        if ((int)$user['failed_logins'] > 0) {
-            db()->prepare('UPDATE users SET failed_logins = 0 WHERE id = ?')->execute([$user['id']]);
-        }
         return true;
     }
     register_login_failure((int)$user['id']);
