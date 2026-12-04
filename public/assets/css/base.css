@@ -1,0 +1,34 @@
+/* =====================================================================
+   Base – element defaults, typography and small utility classes
+   ===================================================================== */
+:root {
+    font-family: var(--font);
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--text);
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); }
+
+a { color: var(--primary-text); text-decoration: none; }
+a:hover, a:focus-visible { text-decoration: underline; }
+
+h1 { font-size: 1.6rem; margin: 0 0 1.25rem; }
+h2 { font-size: 1.1rem; margin: 0 0 1rem; }
+code { background: var(--code-bg); padding: .1em .35em; border-radius: 4px; font-size: .9em; }
+
+/* Utilities */
+.muted { color: var(--muted); }
+.small { font-size: .85rem; }
+.center { text-align: center; }
+.right { text-align: right; }
+.pad { padding: 1.25rem; margin: 0; }
+.mt { margin-top: 1rem; }
+.push-right { margin-left: auto; }
+.row-between { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+.stack > * + * { margin-top: 1rem; }
+.check { color: var(--success); font-weight: 700; }
+.intro { margin: 0; max-width: 70ch; }
+
+/* The hidden attribute always wins over display rules of components */
+[hidden] { display: none !important; }

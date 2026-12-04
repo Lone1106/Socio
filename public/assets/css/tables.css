@@ -1,0 +1,53 @@
+/* =====================================================================
+   Tables, list toolbar (search/filters) and pagination
+   ===================================================================== */
+.table-scroll { overflow-x: auto; }
+.table { width: 100%; border-collapse: collapse; }
+.table th, .table td { padding: .65rem 1rem; text-align: left; border-bottom: 1px solid var(--border); vertical-align: middle; }
+.table th {
+    font-size: .8rem; text-transform: uppercase; letter-spacing: .03em; color: var(--muted);
+    background: var(--surface-2); white-space: nowrap;
+}
+.table th a { color: inherit; display: inline-flex; gap: .25rem; align-items: center; }
+.table th a:hover, .table th a:focus-visible, .table th[aria-sort] a { color: var(--text); }
+.table tr:last-child td { border-bottom: 0; }
+.table-hover tbody tr:hover { background: var(--surface-2); }
+.card .table td { padding-left: 0; }
+.card-flush .table td, .card-flush .table th { padding-left: 1rem; }
+.table td.right, .table th.right { text-align: right; }
+.table form { display: inline; }
+
+/* Toolbar above lists */
+.toolbar { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem; }
+.filters, .actions { display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; }
+.filters { flex: 1 1 auto; }
+.filters input[type=search] { flex: 1 1 170px; width: auto; max-width: 260px; } /* shrinks before the toolbar wraps */
+.filters select { width: auto; }
+
+/* Pagination */
+.pagination { display: flex; gap: .25rem; flex-wrap: wrap; }
+.pagination a {
+    display: inline-grid; place-items: center; min-width: 34px; height: 34px; padding: 0 .6rem; border-radius: 6px;
+    border: 1px solid var(--control-border); background: var(--surface); color: var(--text);
+}
+.pagination a:hover, .pagination a:focus-visible { background: var(--surface-hover); text-decoration: none; }
+.pagination a[aria-current] { background: var(--primary); border-color: var(--primary); color: #fff; }
+
+/* Action cell with several small forms (users, recycle bin) */
+.nowrap { white-space: nowrap; }
+.table td.nowrap > * + * { margin-left: .35rem; }
+
+/* "Change role": click the role badge, a small form opens below it in the same cell */
+.role-details > summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; gap: .5rem; border-radius: 6px; }
+.role-details > summary::-webkit-details-marker { display: none; }
+.role-change { font-size: .8rem; color: var(--primary-text); }
+.role-details > summary:hover .role-change, .role-details > summary:focus-visible .role-change { text-decoration: underline; }
+.inline-form, .table form.inline-form {
+    display: flex; flex-direction: column; align-items: stretch; gap: .35rem; width: 240px; margin: .6rem 0 .25rem;
+    padding: .75rem; background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius);
+}
+.inline-form label { font-size: .8rem; font-weight: 600; }
+.inline-form .btn { align-self: flex-start; margin-top: .25rem; }
+.inline-form { text-align: left; }
+.right .inline-form { margin-left: auto; }
+.inline-actions { display: flex; flex-wrap: wrap; gap: .5rem; }

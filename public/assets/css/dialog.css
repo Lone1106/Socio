@@ -1,0 +1,31 @@
+/* =====================================================================
+   Dialog – confirmation modal (#confirm-dialog, see assets/js/confirm.js)
+   ===================================================================== */
+.dialog {
+    width: min(440px, calc(100vw - 2rem)); padding: 0; border: 1px solid var(--border); border-radius: var(--radius);
+    background: var(--surface); color: var(--text); box-shadow: 0 20px 50px rgba(0, 0, 0, .25);
+}
+.dialog::backdrop { background: var(--backdrop); }
+.dialog-body { padding: 1.25rem 1.25rem 1rem; }
+.dialog-title { margin: 0 0 .5rem; font-size: 1.1rem; }
+.dialog-message { margin: 0; color: var(--text); overflow-wrap: anywhere; }
+.dialog-actions {
+    display: flex; justify-content: flex-end; gap: .5rem; flex-wrap: wrap;
+    padding: .85rem 1.25rem; border-top: 1px solid var(--border); background: var(--surface-2);
+    border-radius: 0 0 var(--radius) var(--radius);
+}
+
+/* Confirm button for destructive actions: filled red, to stand apart from "Cancel" */
+.btn-danger-solid, .btn-danger-solid:hover {
+    background: var(--danger-text); border-color: var(--danger-text); color: var(--surface);
+}
+.btn-danger-solid:hover, .btn-danger-solid:focus-visible { filter: brightness(.92); }
+
+@media (prefers-reduced-motion: no-preference) {
+    .dialog[open] { animation: dialog-in .15s ease-out; }
+    @keyframes dialog-in { from { opacity: 0; transform: translateY(6px) scale(.98); } }
+}
+
+@media (max-width: 480px) {
+    .dialog-actions .btn { flex: 1 1 auto; }
+}

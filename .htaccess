@@ -1,36 +1,20 @@
-# Socio – Apache configuration
-DirectoryIndex index.php
+# Socio – for hosts where the web root can't be set to the public/ folder.
+# Everything is forwarded to public/: the app code, the data in writable/, .env (and an old config.php) stay unreachable.
+# Better: point the web root (document root) of your domain to public/ – then this file isn't used at all.
 Options -Indexes
 
-# Block hidden files/folders (.git, .ddev, .env …)
-<IfModule mod_alias.c>
-    RedirectMatch 404 /\.(?!well-known)
-</IfModule>
-
-# Block direct access to database files, markdown and sql files anywhere
-<FilesMatch "\.(sqlite|sqlite3|db|sql|md|log|ya?ml|key)$">
-    <IfModule mod_authz_core.c>
-        Require all denied
-    </IfModule>
-    <IfModule !mod_authz_core.c>
-        Order allow,deny
-        Deny from all
-    </IfModule>
-</FilesMatch>
-
-# Never serve the configuration files
-<FilesMatch "^config(\.sample)?\.php$">
-    <IfModule mod_authz_core.c>
-        Require all denied
-    </IfModule>
-    <IfModule !mod_authz_core.c>
-        Order allow,deny
-        Deny from all
-    </IfModule>
-</FilesMatch>
-
-# Browsers request /favicon.ico automatically – serve it from assets/ instead of keeping a copy in the root
 <IfModule mod_rewrite.c>
     RewriteEngine On
-    RewriteRule ^favicon\.ico$ assets/favicon/favicon.ico [L]
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
+
+# Without mod_rewrite nothing outside public/ may be served
+<IfModule !mod_rewrite.c>
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
 </IfModule>

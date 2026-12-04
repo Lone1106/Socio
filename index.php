@@ -1,40 +1,17 @@
 <?php
-declare(strict_types=1);
-
-require __DIR__ . '/src/bootstrap.php';
-
-$page = $_GET['p'] ?? 'dashboard';
-$public = ['login', 'verify', 'setup'];
-
-/** Pages a read-only user may open (everything else requires the administrator role). */
-const VIEWER_PAGES = ['dashboard', 'members', 'member_view', 'account', 'logout'];
-
-if (!is_string($page) || !preg_match('/^[a-z_]+$/', $page) || !is_file(__DIR__ . "/src/pages/$page.php")) {
-    http_response_code(404);
-    exit('Page not found.');
-}
-
-if (user_count() === 0 && $page !== 'setup') {
-    redirect('setup');
-}
-
-if (!in_array($page, $public, true)) {
-    if (!current_user()) {
-        redirect('login');
-    }
-    // Read-only users may only view these pages – and may only send forms to logout/account
-    if (!is_admin() && (!in_array($page, VIEWER_PAGES, true) || (is_post() && !in_array($page, ['logout', 'account'], true)))) {
-        if ($page === 'member_edit' && query('id') !== '') {
-            redirect('member_view', ['id' => query('id')]);
-        }
-        flash('error', t('You do not have permission for this action.'));
-        redirect('dashboard');
-    }
-    schedule_maintenance(); // housekeeping, after this page has been sent
-}
-
-if (is_post()) {
-    verify_csrf();
-}
-
-require __DIR__ . "/src/pages/$page.php";
+/*
+ * Socio runs from the public/ folder. This file is only reached when the web server ignores .htaccess files
+ * and the app folder itself is the web root – then the app's data in writable/ could be downloaded, so it refuses to
+ * run. Point the web root (document root) of the domain to public/ instead.
+ */
+http_response_code(503);
+header('Content-Type: text/html; charset=UTF-8');
+?><!DOCTYPE html>
+<meta charset="utf-8">
+<title>Socio</title>
+<p style="font-family:sans-serif;margin:3rem auto;max-width:40rem;line-height:1.5">
+    Please set the web root (document root) of this site to the <code>public/</code> folder of Socio, or enable
+    <code>.htaccess</code> files (Apache with mod_rewrite).<br><br>
+    Bitte stellen Sie das Web-Verzeichnis (Document Root) dieser Seite auf den Ordner <code>public/</code> von Socio
+    ein oder aktivieren Sie <code>.htaccess</code>-Dateien (Apache mit mod_rewrite).
+</p>

@@ -1,0 +1,5 @@
+# Crawling is allowed on purpose: every page and file says "noindex" (X-Robots-Tag header, see public/.htaccess and
+# App\Filters\SecurityHeaders). Search engines only obey that if they may fetch the page – a "Disallow" here would
+# hide the noindex and let them list the bare address anyway.
+User-agent: *
+Disallow:

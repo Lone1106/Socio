@@ -1,0 +1,36 @@
+/* =====================================================================
+   Buttons
+   .btn            default (outlined)
+   .btn-primary    main action (accent colour)
+   .btn-danger     destructive action
+   .btn-ghost      no border, e.g. "Cancel"
+   .btn-sm/-block  size modifiers
+   .link-button    a <button> that looks like a link
+   ===================================================================== */
+.btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: .3rem; min-height: 32px;
+    padding: .55rem 1rem; border: 1px solid var(--control-border); border-radius: 8px;
+    background: var(--surface); color: var(--text); font: inherit; font-weight: 500;
+    cursor: pointer; white-space: nowrap; text-decoration: none !important;
+    transition: background .15s, border-color .15s, color .15s;
+}
+.btn:hover, .btn:focus-visible { background: var(--surface-hover); border-color: var(--control-border-hover); }
+.btn:active { transform: translateY(1px); }
+
+.btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+.btn-primary:hover, .btn-primary:focus-visible {
+    background: color-mix(in srgb, var(--primary) 82%, #000);
+    border-color: color-mix(in srgb, var(--primary) 82%, #000);
+}
+
+.btn-danger { background: var(--surface); border-color: var(--danger-border); color: var(--danger-text); }
+.btn-danger:hover, .btn-danger:focus-visible { background: var(--danger-soft); border-color: var(--danger-text); }
+
+.btn-ghost { border-color: transparent; background: transparent; }
+.btn-ghost:hover, .btn-ghost:focus-visible { background: var(--surface-hover); border-color: transparent; }
+
+.btn-sm { padding: .3rem .65rem; font-size: .85rem; }
+.btn-block { width: 100%; }
+
+.link-button { background: none; border: 0; padding: 0; color: var(--primary-text); font: inherit; cursor: pointer; }
+.link-button:hover, .link-button:focus-visible { text-decoration: underline; }

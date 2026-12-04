@@ -1,0 +1,42 @@
+# Socio – Apache configuration of the web root (public/)
+DirectoryIndex index.php
+Options -Indexes
+
+# Nothing of this app belongs in search engines – also not images or the logo (pages send the header from PHP)
+<IfModule mod_headers.c>
+    Header always set X-Robots-Tag "noindex, nofollow"
+</IfModule>
+
+# Block hidden files/folders (.htaccess, .git …)
+<IfModule mod_alias.c>
+    RedirectMatch 404 /\.(?!well-known)
+</IfModule>
+
+<IfModule mod_rewrite.c>
+    Options +FollowSymlinks
+    RewriteEngine On
+
+    # Browsers request /favicon.ico automatically – serve it from assets/ instead of keeping a copy here
+    RewriteRule ^favicon\.ico$ assets/favicon/favicon.ico [L]
+
+    # Redirect trailing slashes …
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_URI} (.+)/$
+    RewriteRule ^ %1 [L,R=301]
+
+    # Short addresses: /members, /member-view/12 → index.php (existing files and folders are served as they are)
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^([\s\S]*)$ index.php/$1 [L,NC,QSA]
+
+    # Ensure Authorization header is passed along
+    RewriteCond %{HTTP:Authorization} .
+    RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+</IfModule>
+
+<IfModule !mod_rewrite.c>
+    # Without mod_rewrite pages are reached as index.php/members – set app.indexPage = index.php in .env then.
+    ErrorDocument 404 index.php
+</IfModule>
+
+ServerSignature Off

@@ -1,0 +1,36 @@
+/* =====================================================================
+   File upload – drag & drop zone (logo, CSV import) and logo preview
+   ===================================================================== */
+.dropzone {
+    flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .25rem;
+    text-align: center; padding: 1.25rem; border: 2px dashed var(--control-border); border-radius: 12px;
+    background: var(--surface-2); color: var(--muted); cursor: pointer; font-weight: 400 !important;
+    transition: border-color .15s, background .15s;
+}
+.dropzone:has(:focus-visible) { outline: auto; } /* its file input is hidden – the zone gets the browser's ring */
+.dropzone:hover, .dropzone:focus-visible, .dropzone:focus-within, .dropzone.is-dragover {
+    border-color: var(--primary); background: var(--primary-soft); color: var(--primary-text);
+}
+.dropzone.has-file { border-style: solid; border-color: var(--primary); }
+.dropzone svg, .dropzone .icon { width: 28px; height: 28px; margin-bottom: .25rem; }
+.dz-title { color: var(--text); font-size: .9rem; }
+.dz-title strong { color: var(--primary-text); }
+.dz-hint { font-size: .8rem; }
+.dz-file { font-size: .85rem; font-weight: 600; color: var(--primary-text); }
+
+/* Logo: preview square + dropzone */
+.logo-field { display: flex; gap: 1rem; align-items: stretch; }
+.logo-preview {
+    width: 112px; flex-shrink: 0; aspect-ratio: 1; border: 1px solid var(--border); border-radius: 12px;
+    background: repeating-conic-gradient(var(--checker-a) 0% 25%, var(--checker-b) 0% 50%) 50% / 16px 16px;
+    display: grid; place-items: center; overflow: hidden; transition: opacity .15s;
+}
+.logo-preview img { width: 100%; height: 100%; object-fit: contain; padding: 10px; }
+.logo-preview .brand-initial { width: 56px; height: 56px; font-size: 1.6rem; }
+.logo-preview.is-removed { opacity: .25; }
+.remove-logo { margin-top: .6rem; }
+
+@media (max-width: 560px) {
+    .logo-field { flex-direction: column; }
+    .logo-preview { width: 96px; }
+}
