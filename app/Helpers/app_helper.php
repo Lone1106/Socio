@@ -8,6 +8,7 @@ declare(strict_types=1);
  */
 
 use App\Libraries\Iban;
+use App\Libraries\Logo;
 use App\Libraries\Text;
 use App\Libraries\Theme;
 use App\Models\AuditModel;
@@ -161,6 +162,29 @@ function logo_url(): ?string
     $logo = setting('logo');
 
     return $logo !== '' && is_file(FCPATH . 'uploads/' . $logo) ? base_url('uploads/' . rawurlencode($logo)) : null;
+}
+
+/**
+ * Addresses of the icons made from the logo (keys: Logo::iconNames()), or null without a logo – or while one of them
+ * is missing, e.g. for a logo from before there were icons until the next housekeeping makes them.
+ *
+ * @return array<string, string>|null
+ */
+function logo_icons(): ?array
+{
+    $logo = setting('logo');
+    if ($logo === '') {
+        return null;
+    }
+    $urls = [];
+    foreach (Logo::iconNames($logo) as $key => $name) {
+        if (! is_file(Logo::DIR . DIRECTORY_SEPARATOR . $name)) {
+            return null;
+        }
+        $urls[$key] = base_url('uploads/' . rawurlencode($name));
+    }
+
+    return $urls;
 }
 
 /** The accent for buttons, the light theme and e-mails (see Theme::accentColors()). */

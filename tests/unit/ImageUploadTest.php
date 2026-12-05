@@ -10,7 +10,8 @@ use CodeIgniter\HTTP\Files\UploadedFile;
 use CodeIgniter\Test\CIUnitTestCase;
 
 /**
- * Uploaded logos are compressed into small, upright WebP images (ImageCompressor) that keep their transparency.
+ * Uploaded logos are compressed into small, upright WebP images (ImageCompressor) that keep their transparency, and
+ * become square icons for the browser tab, the home screen and the installed app.
  *
  * @internal
  */
@@ -78,6 +79,64 @@ final class ImageUploadTest extends CIUnitTestCase
         $this->assertSame([150, 220], [$w, $h]);
     }
 
+    public function testWideLogoBecomesSquareIcons(): void
+    {
+        $img = imagecreatetruecolor(800, 200); // a word mark with its own background: four times as wide as high
+        imagefill($img, 0, 0, imagecolorallocate($img, 200, 30, 30));
+        [$name, $icons] = $this->storeLogo($img);
+
+        // Browser tab: filled by the logo's width, centred, transparent above and below
+        [$w, $h, $type] = getimagesize($icons['icon']);
+        $this->assertSame([Logo::ICON_SIZE, Logo::ICON_SIZE, IMAGETYPE_PNG], [$w, $h, $type]);
+        $icon = imagecreatefrompng($icons['icon']);
+        $this->assertSame(127, $this->pixel($icon, 48, 5)['alpha'], 'above the logo: transparent');
+        $this->assertSame([200, 0], [$this->pixel($icon, 2, 48)['red'], $this->pixel($icon, 2, 48)['alpha']], 'logo reaches the sides');
+
+        // Home screen: a logo with its own background reaches the sides, its background colour fills the rest
+        [$w, $h] = getimagesize($icons['touch']);
+        $this->assertSame([Logo::TOUCH_SIZE, Logo::TOUCH_SIZE], [$w, $h]);
+        $touch = imagecreatefrompng($icons['touch']);
+        $this->assertBackground($this->pixel($touch, 90, 5), 'above the logo: its background');
+        $this->assertSame(200, $this->pixel($touch, 2, 90)['red'], 'logo reaches the sides');
+
+        // Installed app: full squares, on the logo's background
+        foreach (Logo::APP_SIZES as $size) {
+            [$w, $h] = getimagesize($icons['app' . $size]);
+            $this->assertSame([$size, $size], [$w, $h]);
+            $app = imagecreatefrompng($icons['app' . $size]);
+            $this->assertBackground($this->pixel($app, 0, 0), "{$size}: corner");
+        }
+
+        // Missing icons are made again; deleting the logo deletes them too
+        unlink($icons['icon']);
+        $this->assertTrue(Logo::makeIcons($name));
+        $this->assertFileExists($icons['icon']);
+        Logo::delete($name);
+        foreach ($icons as $path) {
+            $this->assertFileDoesNotExist($path);
+        }
+    }
+
+    public function testTransparentLogoGetsAMarginOnWhite(): void
+    {
+        $img = imagecreatetruecolor(400, 400); // a red square on transparency – rounded corners must not cut it
+        imagealphablending($img, false);
+        imagesavealpha($img, true);
+        imagefill($img, 0, 0, imagecolorallocatealpha($img, 0, 0, 0, 127));
+        imagefilledrectangle($img, 1, 1, 398, 398, imagecolorallocate($img, 200, 30, 30));
+        [, $icons] = $this->storeLogo($img);
+
+        $touch = imagecreatefrompng($icons['touch']);
+        $this->assertSame([255, 255, 255, 0], array_values($this->pixel($touch, 5, 90)), 'margin: white');
+        $this->assertSame(200, $this->pixel($touch, 90, 90)['red'], 'logo in the centre');
+
+        // Installed app: the whole square inside Android's circle (radius 40 % of the width), so its corners too
+        $app    = imagecreatefrompng($icons['app512']);
+        $corner = (int) ceil(256 - 0.4 * 512 / M_SQRT2); // top left corner of the largest square in that circle
+        $this->assertSame(200, $this->pixel($app, $corner + 2, $corner + 2)['red'], 'logo corner inside the circle');
+        $this->assertSame(255, $this->pixel($app, $corner - 3, $corner - 3)['red'], 'outside: white');
+    }
+
     public function testNoFileMeansNoRules(): void
     {
         $this->assertSame([], Logo::rules(null));
@@ -93,8 +152,43 @@ final class ImageUploadTest extends CIUnitTestCase
         $this->assertMatchesRegularExpression('/^logo-[0-9a-f]{16}\.' . ImageCompressor::outputType(false)[1] . '$/', $name);
         $path            = Logo::DIR . DIRECTORY_SEPARATOR . $name;
         $this->cleanup[] = $path;
+        foreach (Logo::iconNames($name) as $icon) {
+            $this->cleanup[] = Logo::DIR . DIRECTORY_SEPARATOR . $icon;
+        }
 
         return $path;
+    }
+
+    /**
+     * Store $img as an uploaded PNG logo (cleaned up after the test).
+     *
+     * @return array{string, array<string, string>} the logo's file name and its icons' paths
+     */
+    private function storeLogo(\GdImage $img): array
+    {
+        $src = $this->tempFile('.png');
+        imagepng($img, $src);
+        $name = basename($this->store($src, 'image/png'));
+
+        return [$name, array_map(static fn ($icon) => Logo::DIR . DIRECTORY_SEPARATOR . $icon, Logo::iconNames($name))];
+    }
+
+    /** @return array{red: int, green: int, blue: int, alpha: int} */
+    private function pixel(\GdImage $img, int $x, int $y): array
+    {
+        return imagecolorsforindex($img, imagecolorat($img, $x, $y));
+    }
+
+    /**
+     * $pixel is the red (200, 30, 30) of the test logos – give or take WebP's compression.
+     *
+     * @param array{red: int, green: int, blue: int, alpha: int} $pixel
+     */
+    private function assertBackground(array $pixel, string $message): void
+    {
+        foreach (['red' => 200, 'green' => 30, 'blue' => 30, 'alpha' => 0] as $channel => $value) {
+            $this->assertEqualsWithDelta($value, $pixel[$channel], 4, "{$message} ({$channel})");
+        }
     }
 
     private function tempFile(string $ext): string

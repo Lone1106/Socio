@@ -51,7 +51,8 @@ class Filters extends BaseFilters
     public array $globals = [
         'before' => [
             'legacyurls', // old index.php?p=… addresses (bookmarks)
-            'csrf',       // every form carries csrf_field()
+            // every form carries csrf_field(); not the manifest: its token would start a session at every fetch
+            'csrf'        => ['except' => ['manifest.webmanifest']],
         ],
         'after' => [],
     ];

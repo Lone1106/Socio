@@ -83,7 +83,7 @@ return [
     'Change password' => 'Passwort ändern',
     'Leave empty to keep your current password.' => 'Leer lassen, um das aktuelle Passwort zu behalten.',
     'Confirmation' => 'Bestätigung',
-    'Shown in the sidebar and on the login page.' => 'Wird in der Seitenleiste und auf der Anmeldeseite angezeigt.',
+    'Shown in the sidebar, on the login page and as the icon in the browser tab.' => 'Wird in der Seitenleiste, auf der Anmeldeseite und als Symbol im Browser-Tab angezeigt.',
     'Login data' => 'Zugangsdaten',
     'Street' => 'Straße',
     'ZIP code' => 'PLZ',

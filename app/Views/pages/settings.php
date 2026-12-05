@@ -38,7 +38,7 @@ use App\Models\MemberModel;
         <?php endforeach; ?>
     <?= form_section_end() ?>
 
-    <?= form_section_start(t('Logo'), t('Shown in the sidebar and on the login page.')) ?>
+    <?= form_section_start(t('Logo'), t('Shown in the sidebar, on the login page and as the icon in the browser tab.')) ?>
         <div class="field span-12<?= isset($errors['logo']) ? ' has-error' : '' ?>">
             <div class="logo-field">
                 <?php $initial = '<span class="brand-initial">' . esc(mb_strtoupper(mb_substr(club_name(), 0, 1))) . '</span>'; ?>

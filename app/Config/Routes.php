@@ -19,6 +19,9 @@ $routes->get('/', 'Dashboard::index', $page('dashboard'));
 // Old addresses (index.php?p=…) when the app folder itself is the web root and forwards to public/ – see App\Filters\LegacyUrls
 $routes->get('index.php', 'Dashboard::index', $page('dashboard'));
 
+// Web app manifest (name and icon on a phone's home screen) – browsers fetch it without cookies, so no page filter
+$routes->get('manifest.webmanifest', 'Manifest::index');
+
 // Signing in (no account needed)
 $routes->match(['GET', 'POST'], 'login', 'Login::login', $page('login'));
 $routes->match(['GET', 'POST'], 'verify', 'Login::verify', $page('verify'));
