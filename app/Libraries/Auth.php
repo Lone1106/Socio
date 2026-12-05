@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Libraries;
 
-use App\Models\LoginCodeModel;
 use App\Models\ThrottleModel;
 use App\Models\UserModel;
 use CodeIgniter\HTTP\Exceptions\RedirectException;
@@ -15,7 +14,12 @@ use CodeIgniter\HTTP\Exceptions\RedirectException;
  * Roles: 'admin' can do everything, 'viewer' (read-only) can only look at the dashboard, the members and their details
  * and manage their own account. Enforced for every page by App\Filters\PageAccess via pageAllowed().
  *
- * Sign-in: password + a code sent by e-mail (2FA).
+ * Sign-in: password + a code sent by e-mail (2FA). The code of a pending sign-in is kept (hashed) in its session, so it
+ * only works in the browser that asked for it.
+ *
+ * Sessions: each sign-in has an ID of its own (session "login"). Signing out blocks it, which ends the session wherever
+ * it lives on – also under the session IDs CodeIgniter replaced every few minutes, which keep their data. A changed
+ * password or e-mail address ends all sessions of the account (sessionFingerprint()).
  *
  * Throttling: wrong passwords block the IP address they come from, not the account – otherwise anyone who knows an
  * administrator's e-mail address could keep them locked out. Only many wrong passwords from different addresses
@@ -85,15 +89,26 @@ final class Auth
             return $this->user = null;
         }
         $user = $this->users->findUser($uid);
-        // Deleted user or password changed elsewhere → end this session
-        if (! $user || ! hash_equals($this->passwordFingerprint($user), (string) $session->get('pwfp'))) {
-            $this->logout();
+        // Signed out (perhaps under another session ID), account deleted, password or e-mail address changed → this
+        // session is over
+        if (! $this->sessionValid($user)) {
+            $this->clearSession();
 
             return $this->user = null;
         }
         $session->set('last_seen', time());
 
         return $this->user = $user;
+    }
+
+    /** Does this session still belong to $user: not signed out, same password and e-mail address? */
+    private function sessionValid(?array $user): bool
+    {
+        $session = session();
+        $login   = (string) $session->get('login');
+
+        return $user !== null && hash_equals($this->sessionFingerprint($user), (string) $session->get('pwfp'))
+            && $login !== '' && ! $this->throttle->locked(self::signedOutKey($login));
     }
 
     /** Is the (signed-in) user a full administrator? */
@@ -120,10 +135,13 @@ final class Auth
 
     // ------------------------------------------------------------------------------------------- sessions
 
-    /** Short fingerprint of the password hash – sessions die when the password changes. */
-    public function passwordFingerprint(array $user): string
+    /**
+     * Fingerprint of what a session is tied to: the account's password hash and e-mail address – when either changes,
+     * the account's sessions end.
+     */
+    public function sessionFingerprint(array $user): string
     {
-        return hash('sha256', 'socio-session|' . $user['id'] . '|' . $user['password_hash']);
+        return hash('sha256', 'socio-session|' . $user['id'] . '|' . $user['password_hash'] . '|' . mb_strtolower((string) $user['email']));
     }
 
     /** Start the signed-in session for $user (after the e-mail code). */
@@ -131,7 +149,8 @@ final class Auth
     {
         $session = session();
         $session->regenerate(true);
-        $session->set(['uid' => (int) $user['id'], 'pwfp' => $this->passwordFingerprint($user), 'last_seen' => time()]);
+        $session->set(['uid' => (int) $user['id'], 'pwfp' => $this->sessionFingerprint($user), 'last_seen' => time(),
+            'login' => bin2hex(random_bytes(16))]);
         // A new CSRF token for the signed-in session (also used by the forms on this very page)
         service('security')->generateHash();
         $this->user = $user;
@@ -146,18 +165,30 @@ final class Auth
         $this->user = false;
     }
 
+    /** Sign out: this sign-in ends – in this browser and under every session ID it had (see the class comment). */
     public function logout(): void
     {
+        $login = (string) session('login');
+        if ($login !== '') {
+            // As long as one of those sessions could last without being used
+            $this->throttle->block(self::signedOutKey($login), self::SESSION_IDLE + 300);
+        }
         $this->clearSession();
         $this->user = null;
     }
 
-    /** New session ID and fingerprint after the user changed their password – other sessions of the account end. */
-    public function passwordChanged(int $userId): void
+    /** Throttling key that marks a sign-in as signed out. */
+    private static function signedOutKey(string $login): string
+    {
+        return 'logout:' . hash('sha256', $login);
+    }
+
+    /** After the user changed their password or e-mail address: new session ID and fingerprint – their other sessions end. */
+    public function credentialsChanged(int $userId): void
     {
         session()->regenerate(true);
         $user = $this->users->findUser($userId);
-        session()->set('pwfp', $this->passwordFingerprint($user));
+        session()->set('pwfp', $this->sessionFingerprint($user));
         $this->user = $user;
     }
 
@@ -172,11 +203,14 @@ final class Auth
     /**
      * Account locked – by MAX_LOGIN_FAILS wrong codes / password re-checks within a day, or by many wrong passwords from
      * different IP addresses? (users.locked_until is no longer set by the app; it is still honoured for older locks.)
+     * A test version leaves out the lock by wrong codes: its demo sign-in is public, so one visitor typing wrong codes
+     * would lock the demo account for everyone for a day. Wrong codes still block the IP address (IP_MAX_FAILS).
      */
     public function isLocked(array $user): bool
     {
         return ($user['locked_until'] && (int) $user['locked_until'] > time())
-            || (isset($user['id']) && ($this->throttle->locked('pw:' . $user['id']) || $this->throttle->locked('fail:' . $user['id'])));
+            || (isset($user['id']) && ($this->throttle->locked('pw:' . $user['id'])
+                || (! test_mode() && $this->throttle->locked('fail:' . $user['id']))));
     }
 
     /**
@@ -273,15 +307,26 @@ final class Auth
     }
 
     /**
-     * Step 2a: create a one-time code, e-mail it and remember the pending login in the session.
-     * Throws if the mail could not be sent.
+     * Step 2a: e-mail a one-time code and keep it (hashed) for the pending sign-in in this session – a new code replaces
+     * the previous one. Throws if the mail could not be sent.
      */
     public function sendLoginCode(array $user): void
     {
         $code = self::randomCode();
+        $this->mailLoginCode($user, $code);
+        session()->set([
+            '2fa_uid'      => (int) $user['id'],
+            '2fa_code'     => password_hash($code, PASSWORD_DEFAULT),
+            '2fa_expires'  => time() + self::CODE_TTL,
+            '2fa_attempts' => 0,
+            '2fa_sent'     => time(),
+            '2fa_sends'    => (int) session('2fa_sends') + 1,
+        ]);
+    }
 
-        model(LoginCodeModel::class)->replaceFor((int) $user['id'], password_hash($code, PASSWORD_DEFAULT), time() + self::CODE_TTL);
-
+    /** The e-mail with a login code. Throws if it could not be sent. */
+    private function mailLoginCode(array $user, string $code): void
+    {
         service('mailer')->send($user['email'], t('Your login code for {club}', ['club' => club_name()]), [
             'title'    => t('Your login code'),
             'greeting' => t('Hello {name},', ['name' => $user['name']]),
@@ -290,13 +335,11 @@ final class Auth
             'after'    => [t('The code is valid for {minutes} minutes and can only be used once.', ['minutes' => intdiv(self::CODE_TTL, 60)])],
             'note'     => t('If you did not try to sign in, you can ignore this e-mail. Someone may know your password – please change it in that case.'),
         ]);
-
-        session()->set(['2fa_uid' => (int) $user['id'], '2fa_sent' => time(), '2fa_sends' => (int) session('2fa_sends') + 1]);
     }
 
     public function clearPendingLogin(): void
     {
-        session()->remove(['2fa_uid', '2fa_sent', '2fa_sends']);
+        session()->remove(['2fa_uid', '2fa_code', '2fa_expires', '2fa_attempts', '2fa_sent', '2fa_sends']);
     }
 
     /** Is a sign-in waiting for its e-mail code? */
@@ -307,47 +350,42 @@ final class Auth
 
     /**
      * Step 2b: check the code. Returns true on success or an error message.
-     * When the pending login is no longer usable, the 2FA session is cleared.
+     * When the pending sign-in can't be used any more, it is cleared.
      */
     public function verifyLoginCode(string $code): true|string
     {
         if (! $this->hasPendingLogin()) {
             return t('Your login session has expired. Please sign in again.');
         }
-        $uid = (int) session('2fa_uid');
-        $ip  = $this->clientIpKey();
+        $ip = $this->clientIpKey();
         if ($this->throttle->locked($ip)) {
             return self::loginFailedMessage();
         }
-        $codes = model(LoginCodeModel::class);
-        $user  = $this->users->findUser($uid);
+        $session = session();
+        $uid     = (int) $session->get('2fa_uid');
+        $user    = $this->users->findUser($uid);
         if (! $user || $this->isLocked($user)) {
-            $codes->deleteFor($uid);
             $this->clearPendingLogin();
 
             return self::loginFailedMessage();
         }
-        $row = $codes->latestFor($uid);
-
-        if (! $row || (int) $row['expires_at'] < time() || (int) $row['attempts'] >= self::CODE_MAX_ATTEMPTS) {
-            $codes->deleteFor($uid);
+        $attempts = (int) $session->get('2fa_attempts');
+        if ((int) $session->get('2fa_expires') < time() || $attempts >= self::CODE_MAX_ATTEMPTS) {
             $this->clearPendingLogin();
 
             return t('The code has expired or too many wrong codes were entered. Please sign in again.');
         }
-        if (! preg_match('/^\d{6}$/', $code) || ! password_verify($code, $row['code_hash'])) {
-            $codes->countAttempt((int) $row['id']);
+        if (! preg_match('/^\d{6}$/', $code) || ! password_verify($code, (string) $session->get('2fa_code'))) {
+            $session->set('2fa_attempts', ++$attempts);
             $this->registerLoginFailure($uid);
             $this->throttle->hit($ip, self::IP_MAX_FAILS, self::LOCK_SECONDS);
-            if ($this->isLocked($this->users->findUser($uid) ?? ['locked_until' => PHP_INT_MAX])) {
-                $codes->deleteFor($uid);
+            if ($this->isLocked($user)) {
                 $this->clearPendingLogin();
 
                 return self::loginFailedMessage();
             }
-            $left = self::CODE_MAX_ATTEMPTS - (int) $row['attempts'] - 1;
+            $left = self::CODE_MAX_ATTEMPTS - $attempts;
             if ($left <= 0) {
-                $codes->deleteFor($uid);
                 $this->clearPendingLogin();
 
                 return t('Too many wrong codes. Please sign in again.');
@@ -356,9 +394,7 @@ final class Auth
             return t('Invalid code. {left} attempt(s) left.', ['left' => $left]);
         }
 
-        $codes->deleteFor($uid);
         $this->clearPendingLogin();
-
         $this->startSession($user);
         $this->users->setFields($uid, ['last_login_at' => datetime_now(), 'failed_logins' => 0, 'locked_until' => null]);
         $this->throttle->clear('fail:' . $uid);

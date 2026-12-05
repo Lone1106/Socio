@@ -9,6 +9,9 @@
 .alert ul { margin: .4rem 0 .6rem; padding-left: 1.2rem; }
 .alert a { color: inherit; text-decoration: underline; }
 .alert .btn { color: var(--text); }
+.alert p { margin: 0 0 .5rem; }
+.alert p:last-child { margin-bottom: 0; }
+.alert code { overflow-wrap: anywhere; }
 
 .badge {
     display: inline-block; padding: .1rem .55rem; border-radius: 999px; font-size: .78rem; font-weight: 600;
@@ -19,3 +22,8 @@
 .badge-honorary { background: var(--badge-honorary-bg); color: var(--badge-honorary-text); }
 .badge-former   { background: var(--badge-former-bg);   color: var(--badge-former-text); }
 .badge-warn     { background: var(--badge-warn-bg);     color: var(--badge-warn-text); }
+
+/* Test version: next to every disabled form (assets/js/testmode.js) */
+.test-mode-note { flex-basis: 100%; grid-column: 1 / -1; margin: .5rem 0; font-size: .85rem; color: var(--muted); }
+.form-actions > .test-mode-note { margin: .1rem 0 0; }
+.test-mode-note::before { content: "\1F512\00A0"; /* 🔒 as an escape – stays an icon whatever charset the server sends */ }

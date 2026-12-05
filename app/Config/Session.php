@@ -89,6 +89,9 @@ class Session extends BaseConfig
      * Whether to destroy session data associated with the old session ID
      * when auto-regenerating the session ID. When set to FALSE, the data
      * will be later deleted by the garbage collector.
+     *
+     * Socio: keep FALSE – a request sent with the old ID at that moment would lose its session (signed out). The old
+     * IDs still can't outlive signing out: App\Libraries\Auth::logout() blocks the sign-in they belong to.
      */
     public bool $regenerateDestroy = false;
 

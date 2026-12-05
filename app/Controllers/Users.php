@@ -5,63 +5,96 @@ declare(strict_types=1);
 namespace App\Controllers;
 
 use App\Libraries\Auth;
+use App\Models\AuditModel;
 use App\Models\UserModel;
 
 /**
- * Users: administrators and read-only users. Adding, deleting and changing roles require the current password, so a
- * hijacked session alone can't create a backdoor account, promote one or remove the real administrators.
+ * Users: administrators and read-only users. Adding, changing and deleting them require the current password, so a
+ * hijacked session alone can't create a backdoor account, promote one, redirect its login codes or remove the real
+ * administrators.
  * Administrators only.
  */
 class Users extends BaseController
 {
     public function index()
     {
-        $users = model(UserModel::class);
-        $me    = $this->auth->user();
+        return view('pages/users', [
+            'title'  => t('Users'),
+            'active' => 'users',
+            'me'     => $this->auth->user(),
+            'users'  => model(UserModel::class)->listing(),
+        ]);
+    }
+
+    /** Edit another user: name, e-mail, role – or delete them. Your own account is changed under "My account". */
+    public function edit(?string $id = null)
+    {
+        $users  = model(UserModel::class);
+        $me     = $this->auth->user();
+        $target = $id !== null ? $users->findUser((int) $id) : null;
+        if (! $target) {
+            flash('error', t('User not found.'));
+
+            return $this->redirectTo('users');
+        }
+        if ((int) $target['id'] === (int) $me['id']) {
+            return $this->redirectTo('account');
+        }
+
+        $v      = ['name' => $target['name'], 'email' => $target['email'], 'role' => $target['role']];
+        $errors = [];
 
         if ($this->isPost()) {
-            $action = post('action');
-            $target = in_array($action, ['delete', 'role'], true) ? $users->findUser((int) post('id')) : null;
-            if ($target && (int) $target['id'] === (int) $me['id']) {
-                flash('error', t('You cannot change or delete your own account here.'));
+            $passwordOk = $this->auth->verifyCurrentPassword(post_raw('current_password'));
 
-                return $this->redirectTo('users');
-            }
-
-            if ($action === 'delete' && $target) {
-                if (! $this->auth->verifyCurrentPassword(post_raw('current_password'))) {
-                    flash('error', t('Your current password is incorrect.'));
+            if (post('action') === 'delete') {
+                if (! $passwordOk) {
+                    $errors['current_password'] = t('Your current password is incorrect.');
+                } else {
+                    $users->remove((int) $target['id']);
+                    audit('user.deleted', 'user', (int) $target['id'], $target['name']);
+                    flash('success', t('User "{name}" deleted.', ['name' => $target['name']]));
 
                     return $this->redirectTo('users');
                 }
-                $users->remove((int) $target['id']);
-                audit('user.deleted', 'user', (int) $target['id'], $target['name']);
-                flash('success', t('User "{name}" deleted.', ['name' => $target['name']]));
-
-                return $this->redirectTo('users');
-            }
-
-            if ($action === 'role' && $target) {
-                $role = post('role');
-                if (! isset(Auth::ROLES[$role])) {
-                    flash('error', t('Invalid selection.'));
-                } elseif (! $this->auth->verifyCurrentPassword(post_raw('current_password'))) {
-                    flash('error', t('Your current password is incorrect.'));
-                } elseif ($role !== $target['role']) {
-                    $users->setFields((int) $target['id'], ['role' => $role]);
-                    audit('user.role_changed', 'user', (int) $target['id'], $target['name'], ['role' => [$target['role'], $role]]);
-                    flash('success', t('{name} is now: {role}.', ['name' => $target['name'], 'role' => Auth::roleLabel($role)]));
+            } else {
+                $v      = ['name' => post('name'), 'email' => mb_strtolower(post('email')), 'role' => post('role')];
+                $errors = $this->validationErrors($v + ['id' => (string) $target['id']], [
+                    'name'  => ['rules' => 'required|max_length[120]', 'errors' => array_fill_keys(['required', 'max_length'], t('Please enter a name.'))],
+                    'email' => ['rules' => 'valid_email|is_unique[users.email,id,{id}]', 'errors' => [
+                        'valid_email' => t('Please enter a valid e-mail address.'),
+                        'is_unique'   => t('A user with this e-mail already exists.'),
+                    ]],
+                    'role'  => ['rules' => 'in_list[' . implode(',', array_keys(Auth::ROLES)) . ']', 'errors' => ['in_list' => t('Invalid selection.')]],
+                    'id'    => 'is_natural', // CodeIgniter validates placeholder values too
+                ]);
+                if (! $passwordOk) {
+                    $errors['current_password'] = t('Your current password is incorrect.');
                 }
 
-                return $this->redirectTo('users');
+                if (! $errors) {
+                    // A new e-mail address ends the user's sessions (Auth::sessionFingerprint()) – whoever got in
+                    // through the old one is out
+                    $users->setFields((int) $target['id'], $v);
+                    if ($diff = AuditModel::diff($target, $v, ['name', 'email'])) {
+                        audit('user.updated', 'user', (int) $target['id'], $v['name'], $diff);
+                    }
+                    if ($v['role'] !== $target['role']) {
+                        audit('user.role_changed', 'user', (int) $target['id'], $v['name'], ['role' => [$target['role'], $v['role']]]);
+                    }
+                    flash('success', t('User "{name}" saved.', ['name' => $v['name']]));
+
+                    return $this->redirectTo('users');
+                }
             }
         }
 
-        return view('pages/users', [
-            'title'       => t('Users'),
+        return view('pages/user_edit', [
+            'title'       => t('Edit: {name}', ['name' => $target['name']]),
             'active'      => 'users',
-            'me'          => $me,
-            'users'       => $users->listing(),
+            'target'      => $target,
+            'v'           => $v,
+            'errors'      => $errors,
             'roleOptions' => array_map('t', Auth::ROLES),
         ]);
     }

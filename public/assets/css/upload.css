@@ -1,5 +1,5 @@
 /* =====================================================================
-   File upload – drag & drop zone (logo, CSV import) and logo preview
+   File upload – drag & drop zone (logo, CSV import), preview with ✕, logo preview
    ===================================================================== */
 .dropzone {
     flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .25rem;
@@ -18,6 +18,16 @@
 .dz-hint { font-size: .8rem; }
 .dz-file { font-size: .85rem; font-weight: 600; color: var(--primary-text); }
 
+/* Preview next to the dropzone (logo) with the ✕ to remove the image (upload_remove_button()) */
+.upload-preview-frame { position: relative; flex-shrink: 0; align-self: center; }
+.upload-remove {
+    position: absolute; top: 4px; right: 4px; display: grid; place-items: center;
+    width: 26px; height: 26px; padding: 0; border-radius: 50%; cursor: pointer;
+    background: var(--surface); color: var(--text); border: 1px solid var(--control-border); box-shadow: var(--shadow);
+}
+.upload-remove:hover, .upload-remove:focus-visible { background: var(--primary); border-color: var(--primary); color: #fff; }
+.upload-remove .icon { width: 16px; height: 16px; }
+
 /* Logo: preview square + dropzone */
 .logo-field { display: flex; gap: 1rem; align-items: stretch; }
 .logo-preview {
@@ -27,10 +37,9 @@
 }
 .logo-preview img { width: 100%; height: 100%; object-fit: contain; padding: 10px; }
 .logo-preview .brand-initial { width: 56px; height: 56px; font-size: 1.6rem; }
-.logo-preview.is-removed { opacity: .25; }
-.remove-logo { margin-top: .6rem; }
 
 @media (max-width: 560px) {
     .logo-field { flex-direction: column; }
+    .logo-field .upload-preview-frame { align-self: flex-start; }
     .logo-preview { width: 96px; }
 }

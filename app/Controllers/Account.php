@@ -48,6 +48,8 @@ class Account extends BaseController
                         flash('error', t('This e-mail is already used by another administrator.'));
                     } else {
                         $users->setFields((int) $me['id'], ['email' => $pending['email']]);
+                        // This session goes on; the account's other sessions end (see Auth::sessionFingerprint())
+                        $this->auth->credentialsChanged((int) $me['id']);
                         flash('success', t('Your e-mail address has been changed to {email}.', ['email' => $pending['email']]));
                     }
 
@@ -96,8 +98,8 @@ class Account extends BaseController
                     $users->setFields((int) $me['id'], ['name' => $v['name']]);
                     if ($new !== '') {
                         $users->setFields((int) $me['id'], ['password_hash' => password_hash($new, PASSWORD_DEFAULT)]);
-                        // New session ID; other sessions of this account are invalidated via the password fingerprint
-                        $this->auth->passwordChanged((int) $me['id']);
+                        // New session ID; other sessions of this account end (see Auth::sessionFingerprint())
+                        $this->auth->credentialsChanged((int) $me['id']);
                     }
                     flash('success', t('Your account has been updated.'));
                     if ($emailChanged) {

@@ -39,7 +39,7 @@
             <option value="accepted"<?= $privacy === 'accepted' ? ' selected' : '' ?>><?= esc(t('Privacy policy: accepted')) ?></option>
             <option value="missing"<?= $privacy === 'missing' ? ' selected' : '' ?>><?= esc(t('Privacy policy: missing')) ?></option>
         </select>
-        <button type="submit" class="btn"><?= esc(t('Filter')) ?></button>
+        <button type="submit" class="btn btn-icon" title="<?= esc(t('Filter')) ?>"><?= icon('search') ?><span class="visually-hidden"><?= esc(t('Filter')) ?></span></button>
         <?php if ($filterParams): ?><a href="<?= esc(url('members')) ?>" class="btn btn-ghost"><?= esc(t('Reset')) ?></a><?php endif; ?>
     </form>
     <?php if ($admin): ?>
@@ -69,7 +69,7 @@
         <p class="muted pad"><?= esc(t('No members found.')) ?></p>
     <?php else: ?>
         <div class="table-scroll" role="region" aria-labelledby="members-caption" tabindex="0">
-        <table class="table table-hover">
+        <table class="table table-hover table-nowrap">
             <caption id="members-caption" class="visually-hidden"><?= esc(t('Members')) ?> – <?= esc(t('{count} member(s)', ['count' => $total])) ?></caption>
             <thead>
             <tr>

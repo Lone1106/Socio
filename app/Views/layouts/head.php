@@ -7,9 +7,9 @@
  */
 $stylesheets = ['fonts', 'tokens', 'tokens-dark', 'base', 'accessibility', 'layout', 'sidebar', 'mobile-nav', 'auth',
     'buttons', 'forms', 'upload', 'cards', 'tables', 'feedback', 'dialog', 'import', 'audit'];
-$scripts = ['theme', 'confirm', 'forms', 'nav', 'upload', 'exposure'];
+$scripts = ['theme', 'confirm', 'forms', 'nav', 'upload', 'exposure', 'testmode'];
 ?><!DOCTYPE html>
-<html lang="<?= esc(ui_lang()) ?>"<?= theme() ? ' data-theme="' . theme() . '"' : '' ?> style="<?= esc(accent_css()) ?>">
+<html lang="<?= esc(ui_lang()) ?>"<?= theme() ? ' data-theme="' . theme() . '"' : '' ?><?= test_mode() ? ' data-test-mode="' . esc(t('Disabled in the test version – you can look around, but not change anything.')) . '"' : '' ?> style="<?= esc(accent_css()) ?>">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">

@@ -29,7 +29,7 @@ $user = current_user();
             </div>
             <div class="sidebar-actions">
                 <?= theme_toggle() ?>
-                <form method="post" action="<?= esc(url('logout')) ?>">
+                <form method="post" data-test-allowed action="<?= esc(url('logout')) ?>">
                     <?= csrf_field() ?>
                     <button type="submit" class="icon-btn sign-out" title="<?= esc(t('Sign out')) ?>" aria-label="<?= esc(t('Sign out')) ?>"><?= icon('logout') ?></button>
                 </form>

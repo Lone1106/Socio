@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Database\Migrations;
 
 use App\Database\Migration;
+use App\Libraries\EncryptionKey;
 use App\Libraries\Iban;
 use Config\Socio;
 use RuntimeException;
@@ -13,6 +14,7 @@ use RuntimeException;
  * IBANs move to CodeIgniter's Encryption service (key: encryption.key in .env). Values encrypted before ("enc1:" with
  * libsodium, "enc2:" with OpenSSL, key in <data folder>/encryption.key) are decrypted with the old key and encrypted
  * again. Nothing is changed unless every value can be converted; the old key file can be deleted afterwards.
+ * Without encryption.key in .env, a new key is created and written there (EncryptionKey), like the first setup does.
  */
 class ReencryptIbans extends Migration
 {
@@ -29,8 +31,8 @@ class ReencryptIbans extends Migration
         if ($oldKey === false || strlen($oldKey) !== 32) {
             throw new RuntimeException("Stored IBANs need the old key file {$keyFile} to be converted – restore it.");
         }
-        if (config('Encryption')->key === '') {
-            throw new RuntimeException('Set encryption.key in .env (php spark key:generate) – stored IBANs are converted to it.');
+        if (($manualKey = EncryptionKey::ensure()) !== null) {
+            throw new RuntimeException(".env can't be written: add the line \"{$manualKey}\" to .env – stored IBANs are converted to that key.");
         }
 
         $this->transaction(function () use ($rows, $oldKey): void {

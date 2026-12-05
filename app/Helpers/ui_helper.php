@@ -26,6 +26,9 @@ function icon(string $name, string $class = ''): string
         'trash'     => '<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/>',
         'log'       => '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/>',
         'chevron-right' => '<path d="m9 18 6-6-6-6"/>',
+        'chevron-up'    => '<path d="m18 15-6-6-6 6"/>',
+        'chevron-down'  => '<path d="m6 9 6 6 6-6"/>',
+        'search'    => '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
         'menu'      => '<line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/>',
         'close'     => '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
         'moon'      => '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
@@ -103,12 +106,12 @@ function legal_links(): string
 /** The notice on every page of a test version (.env: socio.testMode). */
 function test_banner(): string
 {
-    if (! config('Socio')->testMode) {
+    if (! test_mode()) {
         return '';
     }
 
     return '<div class="alert alert-warning" role="note"><strong>' . esc(t('Test version')) . '</strong> – '
-        . esc(t('No e-mails are sent – login codes appear here instead. Only use test data.')) . '</div>';
+        . esc(t('Look around as you like: nothing can be changed or deleted. No e-mails are sent – login codes appear here instead.')) . '</div>';
 }
 
 /** The flash messages waiting in the session. Errors interrupt screen readers (alert), the rest is announced politely. */
@@ -158,11 +161,24 @@ function iban_field(array $f, ?array $member, ?string $error, string $entered = 
     return view_cell(IbanFieldCell::class, ['field' => $f, 'masked' => $member ? member_iban_masked($member) : '', 'error' => $error, 'entered' => $entered]);
 }
 
+/**
+ * ✕ in the corner of an upload preview (logo – see assets/js/upload.js): takes back a chosen file, or marks the stored
+ * image for removal. $field: name of the hidden "remove" field ('1' = remove on save), only when an image is stored –
+ * without one the button only appears once a file is chosen.
+ */
+function upload_remove_button(string $label, ?string $field): string
+{
+    return ($field !== null ? '<input type="hidden" name="' . esc($field) . '" value="0" data-upload-remove>' : '')
+        . '<button type="button" class="upload-remove" data-upload-clear data-label-stored="' . esc($label) . '" data-label-file="'
+        . esc(t('Remove the chosen image')) . '" aria-label="' . esc($label) . '" title="' . esc($label) . '"' . ($field === null ? ' hidden' : '') . '>'
+        . icon('close') . '</button>';
+}
+
 /** Column heading that sorts a list by $column (and reverses on the second click), keeping the other parameters. */
 function sort_link(string $page, string $column, string $label, string $sort, string $dir, array $params): string
 {
     $newDir = $sort === $column && $dir === 'asc' ? 'desc' : 'asc';
-    $arrow  = $sort === $column ? '<span aria-hidden="true">' . ($dir === 'asc' ? '▲' : '▼') . '</span>' : '';
+    $arrow  = $sort === $column ? icon($dir === 'asc' ? 'chevron-up' : 'chevron-down', 'sort-icon') : ''; // aria-sort on the <th> says it
 
     return '<a href="' . esc(url($page, ['sort' => $column, 'dir' => $newDir] + $params)) . '">' . esc($label) . $arrow . '</a>';
 }

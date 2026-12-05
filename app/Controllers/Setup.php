@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Controllers;
 
 use App\Libraries\Auth;
+use App\Libraries\EncryptionKey;
 use App\Models\SettingModel;
 use App\Models\UserModel;
 use Config\Socio;
@@ -55,6 +56,12 @@ class Setup extends BaseController
                 'password' => self::passwordRules('password_confirm'),
             ]);
 
+            // The key for IBANs is created now, before anything depends on it
+            $keyCreated = config('Encryption')->key === '';
+            if (! $errors && ($manualKey = EncryptionKey::ensure()) !== null) {
+                $errors['encryption_key'] = $manualKey;
+            }
+
             if (! $errors) {
                 // Re-check inside the write transaction, so two simultaneous setup requests cannot both create an admin
                 $created = transaction(static function () use ($users, $v, $password): bool {
@@ -72,7 +79,8 @@ class Setup extends BaseController
                     return $this->redirectTo('login');
                 }
                 session()->remove('lang');
-                flash('success', t('Setup complete. Please sign in – a login code will be sent to your e-mail address.'));
+                flash('success', t('Setup complete. Please sign in – a login code will be sent to your e-mail address.')
+                    . ($keyCreated ? ' ' . t('An encryption key was added to .env – keep a copy of that file in a safe place: without it, stored IBANs are lost.') : ''));
 
                 return $this->redirectTo('login');
             }

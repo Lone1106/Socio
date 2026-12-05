@@ -10,7 +10,7 @@
 .card-head h2 { margin: 0; }
 .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.25rem; }
 
-/* Dashboard number tiles */
+/* Dashboard number tiles: as many in a row as fit, 2 per row on phones */
 .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
 .stat {
     background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
@@ -27,6 +27,7 @@ a.stat:hover, a.stat:focus-visible { border-color: var(--primary); text-decorati
 
 @media (max-width: 600px) {
     .card { padding: 1.1rem; }
+    .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
 }
 
 /* Member detail view: member number + status above the card */

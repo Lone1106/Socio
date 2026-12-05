@@ -52,7 +52,7 @@ class Settings extends BaseController
             'errors'    => $errors,
             'values'    => $this->formValues(),
             'logo'      => logo_url(),
-            'transport' => config(Socio::class)->testMode ? t('Test version – e-mails are not sent') : ($mailer->transport() === 'smtp'
+            'transport' => test_mode() ? t('Test version – e-mails are not sent') : ($mailer->transport() === 'smtp'
                 ? 'SMTP · ' . ($email->SMTPHost ?: '–') . ':' . $email->SMTPPort . ' · ' . ($email->SMTPCrypto !== '' ? strtoupper($email->SMTPCrypto) : t('unencrypted'))
                 : t('PHP mail() function')),
             'sender'    => $mailer->fromName() . ' <' . $mailer->fromAddress() . '>',

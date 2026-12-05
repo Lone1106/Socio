@@ -11,11 +11,11 @@ use App\Libraries\Auth;
 <?= $this->section('content') ?>
 <p class="muted" id="code-hint"><?= t('We sent a 6-digit code to {email}. It is valid for {minutes} minutes.', [
     'email' => '<strong>' . esc($email) . '</strong>', 'minutes' => intdiv(Auth::CODE_TTL, 60)]) ?></p>
-<?php if (ENVIRONMENT === 'development'): ?>
+<?php if (ENVIRONMENT === 'development' && ! test_mode()): // a test version sends no e-mails: the code shows on the page ?>
     <div class="alert alert-info">DDEV: <code>ddev launch -m</code> → Mailpit</div>
 <?php endif; ?>
 <?php if ($error): ?><div class="alert alert-error" role="alert" id="code-error"><?= esc($error) ?></div><?php endif; ?>
-<form method="post" class="stack">
+<form method="post" data-test-allowed class="stack">
     <?= csrf_field() ?>
     <div class="field">
         <label for="code"><?= esc(t('Login code')) ?></label>
@@ -25,7 +25,7 @@ use App\Libraries\Auth;
     <button type="submit" class="btn btn-primary btn-block"><?= esc(t('Sign in')) ?></button>
 </form>
 <div class="row-between small mt">
-    <form method="post">
+    <form method="post" data-test-allowed>
         <?= csrf_field() ?>
         <input type="hidden" name="action" value="resend">
         <button type="submit" class="link-button"><?= esc(t('Send new code')) ?></button>

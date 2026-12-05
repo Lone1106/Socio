@@ -179,7 +179,7 @@ return [
     // Settings
     'Please enter a club name (max. 120 characters).' => 'Bitte geben Sie einen Vereinsnamen ein (max. 120 Zeichen).',
     'Invalid colour.' => 'Ungültige Farbe.',
-    'The logo must be smaller than 2 MB.' => 'Das Logo muss kleiner als 2 MB sein.',
+    'The logo must be smaller than {size}.' => 'Das Logo muss kleiner als {size} sein.',
     'Upload failed. Please try again.' => 'Upload fehlgeschlagen. Bitte versuchen Sie es erneut.',
     'Please upload a PNG, JPG, GIF or WebP image.' => 'Bitte laden Sie ein PNG-, JPG-, GIF- oder WebP-Bild hoch.',
     'Could not store the uploaded file. Is the uploads/ folder writable?' => 'Die Datei konnte nicht gespeichert werden. Ist der Ordner uploads/ beschreibbar?',
@@ -194,8 +194,10 @@ return [
     'Current logo' => 'Aktuelles Logo',
     'Click to upload' => 'Zum Hochladen klicken',
     'or drag and drop' => 'oder Datei hierher ziehen',
-    'PNG, JPG, GIF or WebP · max. 2 MB · square works best' => 'PNG, JPG, GIF oder WebP · max. 2 MB · am besten quadratisch',
+    'PNG, JPG, GIF or WebP · max. {size} · square works best' => 'PNG, JPG, GIF oder WebP · max. {size} · am besten quadratisch',
     'Remove current logo' => 'Aktuelles Logo entfernen',
+    'Remove the chosen image' => 'Ausgewähltes Bild entfernen',
+    'The image is too large – at most {max} × {max} pixels.' => 'Das Bild ist zu groß – höchstens {max} × {max} Pixel.',
     'The mail server is configured in the file {file} on the server (see {sample}).' => 'Der Mailserver wird in der Datei {file} auf dem Server konfiguriert (siehe {sample}).',
     'Transport' => 'Versandart',
     'PHP mail() function' => 'PHP-Funktion mail()',
@@ -204,6 +206,9 @@ return [
 
     // Setup
     'Setup complete. Please sign in – a login code will be sent to your e-mail address.' => 'Einrichtung abgeschlossen. Bitte melden Sie sich an – ein Anmeldecode wird an Ihre E-Mail-Adresse gesendet.',
+    'An encryption key was added to .env – keep a copy of that file in a safe place: without it, stored IBANs are lost.' => 'In .env wurde ein Schlüssel für die Verschlüsselung eingetragen – bewahren Sie eine Kopie dieser Datei sicher auf: Ohne sie sind gespeicherte IBANs verloren.',
+    'The encryption key could not be written to {file}. Add this line to {file} on the server, then submit the form again:' => 'Der Schlüssel für die Verschlüsselung konnte nicht in {file} gespeichert werden. Fügen Sie diese Zeile in {file} auf dem Server ein und senden Sie das Formular dann erneut ab:',
+    'Keep a copy of .env in a safe place: without this key, stored IBANs are lost.' => 'Bewahren Sie eine Kopie von .env sicher auf: Ohne diesen Schlüssel sind gespeicherte IBANs verloren.',
     'Welcome – initial setup' => 'Willkommen – Ersteinrichtung',
     'Create the club and the first administrator account. Sign-in requires a code sent by e-mail, so make sure the address is reachable.' => 'Legen Sie den Verein und das erste Administratorkonto an. Für die Anmeldung wird ein Code per E-Mail gesendet – die Adresse muss also erreichbar sein.',
     'Your name' => 'Ihr Name',
@@ -232,14 +237,12 @@ return [
     'Role' => 'Rolle',
     'Administrator' => 'Administrator',
     'Read-only' => 'Nur lesen',
-    '{name} is now: {role}.' => '{name} ist jetzt: {role}.',
     'Read-only users can view members but not change anything, export or see settings.' => 'Benutzer mit „Nur lesen“ können Mitglieder ansehen, aber nichts ändern, exportieren oder Einstellungen sehen.',
     'The new user receives login codes at this address.' => 'Der neue Benutzer erhält Anmeldecodes an diese Adresse.',
     'A user with this e-mail already exists.' => 'Es gibt bereits einen Benutzer mit dieser E-Mail-Adresse.',
     'User "{name}" created.' => 'Benutzer „{name}“ wurde angelegt.',
     'User "{name}" deleted.' => 'Benutzer „{name}“ wurde gelöscht.',
     'Really delete user {name}?' => 'Benutzer {name} wirklich löschen?',
-    'You cannot change or delete your own account here.' => 'Ihr eigenes Konto können Sie hier nicht ändern oder löschen.',
     'Exit date' => 'Austrittsdatum',
     'From this date on, the status is set to "Former".' => 'Ab diesem Datum wird der Status auf „Ausgetreten“ gesetzt.',
     'Anonymised member' => 'Anonymisiertes Mitglied',
@@ -356,8 +359,6 @@ return [
     'The confirmation code could not be sent to {email}. Your e-mail address was not changed.' => 'Der Bestätigungscode konnte nicht an {email} gesendet werden. Ihre E-Mail-Adresse wurde nicht geändert.',
     'Confirm e-mail address' => 'E-Mail-Adresse bestätigen',
     'Code' => 'Code',
-    'Manage' => 'Verwalten',
-    'Save role' => 'Rolle speichern',
     'Delete user' => 'Benutzer löschen',
     'previous logo' => 'bisheriges Logo',
 
@@ -369,6 +370,8 @@ return [
     'Too many codes requested. Please sign out and in again to change your e-mail address.' => 'Zu viele Codes angefordert. Bitte melden Sie sich ab und wieder an, um Ihre E-Mail-Adresse zu ändern.',
     'Security warning: the database can be downloaded from the internet.' => 'Sicherheitswarnung: Die Datenbank kann aus dem Internet heruntergeladen werden.',
     'Your web server ignores the {htaccess} files that protect the folder {folder}. Set the web root (document root) of your domain to the folder {public} of the app – or set {key} in {file} to a folder outside the web root and move {db} there.' => 'Ihr Webserver ignoriert die {htaccess}-Dateien, die den Ordner {folder} schützen. Stellen Sie das Web-Verzeichnis (Document Root) Ihrer Domain auf den Ordner {public} der App ein – oder setzen Sie {key} in der {file} auf einen Ordner außerhalb des Web-Verzeichnisses und verschieben Sie {db} dorthin.',
+    'Security warning: the configuration file {file} can be downloaded from the internet.' => 'Sicherheitswarnung: Die Konfigurationsdatei {file} kann aus dem Internet heruntergeladen werden.',
+    'It contains the key for the IBANs and the mail password. Your web server ignores the {htaccess} files that protect the app – set the web root (document root) of your domain to the folder {public} of the app. Then change the mail password: it may have been read.' => 'Die Datei enthält den Schlüssel für die IBANs und das Mail-Passwort. Ihr Webserver ignoriert die {htaccess}-Dateien, die die App schützen – stellen Sie das Web-Verzeichnis (Document Root) Ihrer Domain auf den Ordner {public} der App ein. Ändern Sie danach das Mail-Passwort: Es könnte gelesen worden sein.',
 
     // Member detail view
     'Edit: {name}' => 'Bearbeiten: {name}',
@@ -389,9 +392,17 @@ return [
 
     // Test version (.env: socio.testMode)
     'Test version' => 'Testversion',
-    'No e-mails are sent – login codes appear here instead. Only use test data.' => 'Es werden keine E-Mails versendet – Anmeldecodes erscheinen stattdessen hier. Bitte nur Testdaten verwenden.',
+    'Look around as you like: nothing can be changed or deleted. No e-mails are sent – login codes appear here instead.' => 'Sehen Sie sich in Ruhe um: Nichts lässt sich ändern oder löschen. Es werden keine E-Mails versendet – Anmeldecodes erscheinen stattdessen hier.',
+    'Disabled in the test version – you can look around, but not change anything.' => 'In der Testversion deaktiviert – Sie können sich umsehen, aber nichts ändern.',
     'Test version – e-mail to {to} not sent: "{subject}".' => 'Testversion – E-Mail an {to} nicht versendet: „{subject}“.',
     'Code: {code}' => 'Code: {code}',
     'Test version – e-mails are not sent' => 'Testversion – E-Mails werden nicht versendet',
     'Test version – administrator: {email}, password {password}' => 'Testversion – Administrator: {email}, Passwort {password}',
+
+    // Editing users
+    'User "{name}" saved.' => 'Benutzer „{name}“ wurde gespeichert.',
+    'User not found.' => 'Benutzer nicht gefunden.',
+    'User changed' => 'Benutzer geändert',
+    'Login codes are sent to this address.' => 'An diese Adresse werden die Anmeldecodes geschickt.',
+    'Changing or deleting a user needs your own password.' => 'Um einen Benutzer zu ändern oder zu löschen, benötigen Sie Ihr eigenes Passwort.',
 ];

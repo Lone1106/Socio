@@ -8,7 +8,7 @@
  * @var int              $missingPrivacyCount
  * @var list<array>      $missingPrivacy
  * @var int              $retentionDue
- * @var string|null      $dataUrl              see Dashboard::exposureCheckUrl()
+ * @var array|null       $exposure             addresses of the private files ('data' may be null), see Dashboard::exposureCheckUrls()
  */
 
 use App\Models\MemberModel;
@@ -16,12 +16,19 @@ use App\Models\MemberModel;
 ?>
 <?= $this->extend('layouts/staff') ?>
 <?= $this->section('content') ?>
-<?php if ($dataUrl): ?>
-    <div class="alert alert-error" role="alert" data-exposure-check="<?= esc($dataUrl) ?>" hidden>
+<?php if ($exposure['data'] ?? null): ?>
+    <div class="alert alert-error" role="alert" data-exposure-check="<?= esc($exposure['data']) ?>" hidden>
         <strong><?= esc(t('Security warning: the database can be downloaded from the internet.')) ?></strong>
         <?= t('Your web server ignores the {htaccess} files that protect the folder {folder}. Set the web root (document root) of your domain to the folder {public} of the app – or set {key} in {file} to a folder outside the web root and move {db} there.', [
-            'htaccess' => '<code>.htaccess</code>', 'folder' => '<code>' . esc(dirname(rawurldecode($dataUrl))) . '/</code>', 'public' => '<code>public/</code>',
+            'htaccess' => '<code>.htaccess</code>', 'folder' => '<code>' . esc(dirname(rawurldecode($exposure['data']))) . '/</code>', 'public' => '<code>public/</code>',
             'key'      => '<code>socio.dataDir</code>', 'file' => '<code>.env</code>', 'db' => '<code>socio.sqlite</code>']) ?>
+    </div>
+<?php endif; ?>
+<?php if ($exposure['env'] ?? null): ?>
+    <div class="alert alert-error" role="alert" data-exposure-check="<?= esc($exposure['env']) ?>" hidden>
+        <strong><?= esc(t('Security warning: the configuration file {file} can be downloaded from the internet.', ['file' => '.env'])) ?></strong>
+        <?= t('It contains the key for the IBANs and the mail password. Your web server ignores the {htaccess} files that protect the app – set the web root (document root) of your domain to the folder {public} of the app. Then change the mail password: it may have been read.', [
+            'htaccess' => '<code>.htaccess</code>', 'public' => '<code>public/</code>']) ?>
     </div>
 <?php endif; ?>
 <?php if ($retentionDue): ?>

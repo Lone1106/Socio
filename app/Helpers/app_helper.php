@@ -136,6 +136,15 @@ function take_flashes(): array
 
 // ---------------------------------------------------------------- settings and branding
 
+/**
+ * A test version (.env: socio.testMode): its sign-in is public, so it can only be looked at – no changes
+ * (App\Filters\PageAccess, assets/js/testmode.js), no e-mails (App\Libraries\Mailer).
+ */
+function test_mode(): bool
+{
+    return config('Socio')->testMode;
+}
+
 /** A club setting (settings table), or $default if it is missing or empty. */
 function setting(string $key, string $default = ''): string
 {

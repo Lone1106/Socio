@@ -7,7 +7,8 @@ namespace App\Models;
 use CodeIgniter\Model;
 
 /**
- * Sign-in throttling: failures per key – an IP address ("ip:…") or an account ("fail:12", "pw:12"). See App\Libraries\Auth.
+ * Sign-in throttling: failures per key – an IP address ("ip:…") or an account ("fail:12", "pw:12"). Also the sign-ins
+ * ended by signing out ("logout:…", see block()). See App\Libraries\Auth.
  */
 class ThrottleModel extends Model
 {
@@ -35,6 +36,13 @@ class ThrottleModel extends Model
             ->update(['fails' => 0, 'window_start' => $now, 'locked_until' => $now + $window]);
 
         return $this->db->affectedRows() > 0;
+    }
+
+    /** Block $key for $seconds right away – e.g. a sign-in that was ended by signing out (Auth::logout()). */
+    public function block(string $key, int $seconds): void
+    {
+        $now = time();
+        $this->builder()->replace(['key' => $key, 'fails' => 0, 'window_start' => $now, 'locked_until' => $now + $seconds]);
     }
 
     public function clear(string $key): void

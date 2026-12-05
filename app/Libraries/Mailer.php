@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace App\Libraries;
 
-use Config\Services;
-use Config\Socio;
 use RuntimeException;
 
 /**
@@ -30,14 +28,14 @@ final class Mailer
         if (! valid_email($to)) {
             throw new RuntimeException('Invalid recipient address.');
         }
-        if (config(Socio::class)->testMode) {
+        if (test_mode()) {
             $this->showInstead($to, $subject, $content);
 
             return;
         }
         [$text, $html] = $this->render($content);
 
-        $email = Services::email(null, false);
+        $email = service('email')->clear(); // nothing left over from the previous e-mail of this request
         $email->setFrom($this->fromAddress(), $this->fromName());
         $email->setTo($to);
         $email->setSubject(str_replace(["\r", "\n"], '', $subject));
@@ -45,7 +43,11 @@ final class Mailer
         $email->setAltMessage($text);
 
         if (! $email->send(false)) {
-            throw new RuntimeException('Sending the e-mail failed: ' . trim(strip_tags($email->printDebugger([]))));
+            // The mail library's report on one line – only its own markup goes (strip_tags() would also take
+            // "<anna@example.org>" for a tag). The error log masks the addresses in it (PrivateLogHandler).
+            $report = (string) preg_replace(['#</?(pre|br)\s*/?>#i', '/\s+/'], ' ', $email->printDebugger([]));
+
+            throw new RuntimeException('Sending the e-mail failed: ' . trim(html_entity_decode($report, ENT_QUOTES | ENT_HTML5, 'UTF-8')));
         }
     }
 

@@ -2,8 +2,8 @@
 
 namespace Config;
 
+use App\Libraries\PrivateLogHandler;
 use CodeIgniter\Config\BaseConfig;
-use CodeIgniter\Log\Handlers\FileHandler;
 use CodeIgniter\Log\Handlers\HandlerInterface;
 
 class Logger extends BaseConfig
@@ -81,8 +81,10 @@ class Logger extends BaseConfig
          * --------------------------------------------------------------------
          * File Handler
          * --------------------------------------------------------------------
+         * CodeIgniter's FileHandler, with e-mail addresses and secrets taken out of every entry first
+         * (App\Libraries\PrivateLogHandler).
          */
-        FileHandler::class => [
+        PrivateLogHandler::class => [
             // The log levels that this handler will handle.
             'handles' => [
                 'critical',

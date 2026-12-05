@@ -16,7 +16,8 @@ and the club settings are taken over as they are; the schema is recognised and n
    | `mail.transport`, `mail.from`, `mail.from_name` | `email.protocol`, `email.fromEmail`, `email.fromName` |
    | `mail.smtp.host/port/encryption/username/password/timeout` | `email.SMTPHost/SMTPPort/SMTPCrypto/SMTPUser/SMTPPass/SMTPTimeout` (`none` → `''`) |
 
-   Create the new IBAN key with `php spark key:generate` (it is written to `.env`).
+   Leave `encryption.key` empty: the update creates the new IBAN key and writes it into `.env` (so make `.env`
+   writable for PHP for the first request – or run `php spark key:generate` yourself). Keep a copy of `.env`.
 3. Move the logo files (`uploads/logo-…`) to `public/uploads/`, and `data/socio.sqlite` **and** `data/encryption.key`
    to `writable/data/`. (If `socio.dataDir` is set, the data stays where it is.)
 4. Open the site once: stored IBANs are converted to the new key from `encryption.key` in `.env` – this needs the old key

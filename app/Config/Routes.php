@@ -39,6 +39,7 @@ $routes->match(['GET', 'POST'], 'trash', 'Trash::index', $page('trash'));
 $routes->match(['GET', 'POST'], 'settings', 'Settings::index', $page('settings'));
 $routes->match(['GET', 'POST'], 'users', 'Users::index', $page('users'));
 $routes->match(['GET', 'POST'], 'user-new', 'Users::create', $page('user_new'));
+$routes->match(['GET', 'POST'], 'user-edit/(:num)', 'Users::edit/$1', $page('user_edit'));
 $routes->match(['GET', 'POST'], 'account', 'Account::index', $page('account'));
 $routes->get('log', 'Log::index', $page('log'));
 $routes->get('log-export', 'Log::export', $page('log_export'));

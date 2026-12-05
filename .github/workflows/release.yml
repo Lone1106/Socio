@@ -1,0 +1,39 @@
+# Builds the ready-to-upload zip (vendor/ included, no dev files) when a version tag is pushed:
+#   git tag v1.0.0 && git push origin v1.0.0
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  zip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: intl, mbstring, sqlite3
+          tools: composer
+
+      - name: Install dependencies (no dev packages)
+        run: composer install --no-dev --optimize-autoloader --no-interaction --no-progress
+
+      - name: Build zip
+        run: |
+          NAME="socio-${GITHUB_REF_NAME#v}"
+          mkdir -p "dist/$NAME"
+          rsync -a ./ "dist/$NAME/" \
+            --exclude /.git --exclude /.github --exclude /.ddev --exclude /dist \
+            --exclude /tests --exclude /build --exclude /phpunit.dist.xml --exclude /.gitignore
+          cd dist && zip -qr "$NAME.zip" "$NAME"
+
+      - name: Publish release
+        run: gh release create "$GITHUB_REF_NAME" dist/*.zip --title "$GITHUB_REF_NAME" --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}

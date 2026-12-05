@@ -8,7 +8,7 @@ Member management for clubs: members, CSV import and export, GDPR helpers. Built
 | PHP ≥ 8.3 with `sqlite3`, `intl`, `mbstring`, `openssl` | A database server – everything lives in one SQLite file |
 | Apache with `.htaccess` | Node, a build step, cron jobs (optional, see below) |
 | Writable `writable/` and `public/uploads/` | Composer or a command line on the server |
-| Composer once, on your computer | CDNs, Google Fonts, tracking – no external requests at all |
+| | Composer, a command line, CDNs, Google Fonts, tracking – no external requests at all |
 | Mail via PHP `mail()` or SMTP | |
 
 ## Features
@@ -36,18 +36,24 @@ ddev exec vendor/bin/phpunit                         # tests
 
 **Webhost**
 
-1. `composer install --no-dev --optimize-autoloader`
+1. Download `socio-<version>.zip` from the [latest release](https://github.com/Lone1106/Socio/releases/latest) and
+   unpack it – it already contains everything (`vendor/` included).
 2. Copy `.env.example` to `.env`; set `app.baseURL`, `socio.setupPassword` and the mail settings (`email.*`).
-   Run `php spark key:generate`. **Keep a copy of `.env`** – without its key, stored IBANs are lost.
-3. Upload everything except `.ddev/`, `tests/`, `writable/data/` (including `vendor/` and `.env`).
+3. Upload the folder's contents to your webspace (including `.env`).
 4. Point the domain's web root to `public/` (if you can't, the root `.htaccess` forwards there).
-5. Make `writable/` and `public/uploads/` writable for PHP.
-6. Open the site and finish setup with the setup password.
+5. Make `writable/`, `public/uploads/` and – for the first setup – `.env` writable for PHP.
+6. Open the site and finish setup with the setup password. The setup creates the encryption key and writes it into
+   `.env` (if it can't, it shows the line to add yourself). **Then download a copy of `.env` and keep it safe** – without
+   its key, stored IBANs are lost.
 7. Check that `/.env` and `/writable/data/socio.sqlite` return 403/404. The dashboard also warns administrators if
-   the database can be downloaded.
+   either can be downloaded.
 8. *Settings → Send test e-mail* – without working mail nobody can sign in.
 
-Database migrations run automatically with the first request after an update.
+**From source** – instead of step 1: clone the repository, run `composer install --no-dev --optimize-autoloader`, and
+upload everything except `.ddev/`, `tests/`, `writable/data/`.
+
+**Updating:** upload the new release over the old files. The zip contains no `.env` and no data, so yours stay as they
+are; database migrations run automatically with the first request after the update.
 
 ### Cron job (optional)
 
@@ -66,8 +72,18 @@ most once an hour, after their page has been sent. A cron job makes it punctual:
 
 ### Test version
 
-Set `socio.testMode = true` in `.env` (set it back to `false` – don't delete the line) for a copy others can try:
+Set `socio.testMode = true` in `.env` (set it back to `false` – don't delete the line) for a public dummy of the app:
 no e-mails are sent – login codes appear on screen – and every page says it's a test version. Use test data only.
+
+Because the demo sign-in is public, a test version can only be looked at:
+
+- Nothing can be changed or deleted – members, settings, users, the demo account itself. Every such form is disabled
+  and says so; the server refuses them too. Signing in and out and showing an IBAN still work.
+- The hourly housekeeping leaves the data alone: no status changes, nothing leaves the recycle bin, the change log stays.
+  Only expired sign-in blocks and old log files are cleaned up.
+- Wrong login codes don't lock the demo account (they still block the visitor's IP address).
+
+So fill the test copy with its data *before* setting `testMode = true` (or switch it off briefly to make changes).
 
 The sign-in page then shows a demo account below the form: `login@admin.de` with the password `Admin12345`.
 Create this account in the test copy yourself – the app doesn't add it.
@@ -119,8 +135,10 @@ docs/                    upgrade guide
   php -r 'echo password_hash("NewPassword123", PASSWORD_DEFAULT);'
   sqlite3 writable/data/socio.sqlite "UPDATE users SET password_hash='<hash>', role='admin', failed_logins=0, locked_until=NULL WHERE id=1; DELETE FROM login_throttle;"
   ```
-- **Security:** bcrypt passwords, e-mail 2FA, brute-force protection (per IP address and account), CSRF protection,
-  strict Content-Security-Policy, query builder with bound values, safe uploads, only `public/` reachable from the web.
+- **Security:** bcrypt passwords, e-mail 2FA (a code only works in the browser that asked for it), brute-force
+  protection (per IP address and account), signing out ends the session everywhere, CSRF protection, strict
+  Content-Security-Policy, query builder with bound values, uploads re-encoded as images, only `public/` reachable from
+  the web, no e-mail addresses or secrets in the error log.
 - **Add a member field:** a migration (`ALTER TABLE members ADD COLUMN …`), an entry in `MemberModel::FIELDS`, the
   label in `app/Language/de/App.php` – form, validation and CSV pick it up.
 - **Add a language:** copy `app/Language/de/App.php`, translate, add it to `LANGUAGES` in `app/Config/Constants.php`.

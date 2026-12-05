@@ -41,6 +41,7 @@ class AuditModel extends Model
         'user.login'         => 'Signed in',
         'user.created'       => 'User added',
         'user.deleted'       => 'User deleted',
+        'user.updated'       => 'User changed',
         'user.role_changed'  => 'Role changed',
         'settings.updated'   => 'Settings changed',
     ];

@@ -22,7 +22,14 @@ use App\Libraries\Auth;
     </div>
 <?php else: ?>
 <p class="muted"><?= esc(t('Create the club and the first administrator account. Sign-in requires a code sent by e-mail, so make sure the address is reachable.')) ?></p>
-<form method="post" class="stack">
+<?php if (isset($errors['encryption_key'])): ?>
+    <div class="alert alert-error" role="alert">
+        <p><?= t('The encryption key could not be written to {file}. Add this line to {file} on the server, then submit the form again:', ['file' => '<code>.env</code>']) ?></p>
+        <p><code><?= esc($errors['encryption_key']) ?></code></p>
+        <p><?= esc(t('Keep a copy of .env in a safe place: without this key, stored IBANs are lost.')) ?></p>
+    </div>
+<?php endif; ?>
+<form method="post" data-test-allowed class="stack">
     <?= csrf_field() ?>
     <?= form_field('setup_password', ['label' => t('Setup password'), 'type' => 'password', 'required' => true,
         'help' => t('As entered in .env on the server.')], '', $errors['setup_password'] ?? null) ?>

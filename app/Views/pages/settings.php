@@ -9,6 +9,7 @@
  * @var string      $sender     sender for display
  */
 
+use App\Libraries\Logo;
 use App\Models\MemberModel;
 
 ?>
@@ -40,12 +41,14 @@ use App\Models\MemberModel;
     <?= form_section_start(t('Logo'), t('Shown in the sidebar and on the login page.')) ?>
         <div class="field span-12<?= isset($errors['logo']) ? ' has-error' : '' ?>">
             <div class="logo-field">
-                <div class="logo-preview" data-logo-preview>
-                    <?php if ($logo): ?>
-                        <img src="<?= esc($logo) ?>" alt="<?= esc(t('Current logo')) ?>">
-                    <?php else: ?>
-                        <span class="brand-initial"><?= esc(mb_strtoupper(mb_substr(club_name(), 0, 1))) ?></span>
-                    <?php endif; ?>
+                <?php $initial = '<span class="brand-initial">' . esc(mb_strtoupper(mb_substr(club_name(), 0, 1))) . '</span>'; ?>
+                <div class="upload-preview-frame">
+                    <div class="logo-preview" data-upload-preview>
+                        <?= $logo ? '<img src="' . esc($logo) . '" alt="' . esc(t('Current logo')) . '">' : $initial ?>
+                    </div>
+                    <?php /* Shown after "remove": the sidebar shows the initial instead of a logo */ ?>
+                    <template data-upload-empty><?= $initial ?></template>
+                    <?= upload_remove_button(t('Remove current logo'), $logo ? 'remove_logo' : null) ?>
                 </div>
                 <label class="dropzone" data-dropzone>
                     <input type="file" name="logo" accept="image/png,image/jpeg,image/gif,image/webp" class="visually-hidden" aria-describedby="logo-hint<?= isset($errors['logo']) ? ' logo-error' : '' ?>">
@@ -53,13 +56,10 @@ use App\Models\MemberModel;
                         <path d="M12 16V4m0 0l-4 4m4-4l4 4"/><path d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2"/>
                     </svg>
                     <span class="dz-title"><strong><?= esc(t('Click to upload')) ?></strong> <?= esc(t('or drag and drop')) ?></span>
-                    <span class="dz-hint" id="logo-hint"><?= esc(t('PNG, JPG, GIF or WebP · max. 2 MB · square works best')) ?></span>
+                    <span class="dz-hint" id="logo-hint"><?= esc(t('PNG, JPG, GIF or WebP · max. {size} · square works best', ['size' => Logo::maxLabel()])) ?></span>
                     <span class="dz-file" data-filename aria-live="polite"></span>
                 </label>
             </div>
-            <?php if ($logo): ?>
-                <label class="checkbox remove-logo"><input type="checkbox" name="remove_logo" value="1" data-remove-logo> <?= esc(t('Remove current logo')) ?></label>
-            <?php endif; ?>
             <?php if (isset($errors['logo'])): ?><div class="error" id="logo-error" role="alert"><?= esc($errors['logo']) ?></div><?php endif; ?>
         </div>
     <?= form_section_end() ?>

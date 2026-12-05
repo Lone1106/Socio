@@ -2,6 +2,23 @@
 DirectoryIndex index.php
 Options -Indexes
 
+# Static text files are UTF-8 – without this some hosts send them as Latin-1 and special characters break
+AddDefaultCharset UTF-8
+<IfModule mod_mime.c>
+    AddCharset UTF-8 .css .js .svg .txt
+</IfModule>
+
+# Compress the static text files (CSS/JS shrink to about a quarter). Not the pages: their HTML holds the CSRF token next
+# to text visitors typed in, which compressed over HTTPS can be guessed bit by bit (BREACH). Images and fonts are
+# already compressed.
+<IfModule mod_deflate.c>
+    <IfModule mod_filter.c>
+        AddOutputFilterByType DEFLATE text/css text/javascript application/javascript application/x-javascript
+        AddOutputFilterByType DEFLATE image/svg+xml application/manifest+json application/json text/plain
+        AddOutputFilterByType DEFLATE image/x-icon image/vnd.microsoft.icon
+    </IfModule>
+</IfModule>
+
 # Nothing of this app belongs in search engines – also not images or the logo (pages send the header from PHP)
 <IfModule mod_headers.c>
     Header always set X-Robots-Tag "noindex, nofollow"

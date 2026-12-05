@@ -92,7 +92,7 @@ use App\Models\MemberModel;
 </section>
 
 <?php if ($admin && $member['iban']): ?>
-    <form method="post" id="reveal-iban" hidden>
+    <form method="post" id="reveal-iban" data-test-allowed hidden>
         <?= csrf_field() ?>
         <input type="hidden" name="action" value="reveal_iban">
     </form>

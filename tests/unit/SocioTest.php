@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Tests\Unit;
 
 use App\Libraries\Csv;
+use App\Libraries\EncryptionKey;
 use App\Libraries\Iban;
+use App\Libraries\PrivateLogHandler;
 use App\Libraries\Text;
 use App\Libraries\Theme;
 use App\Validation\SocioRules;
@@ -13,7 +15,8 @@ use CodeIgniter\Test\CIUnitTestCase;
 use Config\Services;
 
 /**
- * Pure functions of Socio (no database): IBAN and encryption, sorting, search patterns, accent colours, CSV, links.
+ * Pure functions of Socio (no database): IBAN and encryption, sorting, search patterns, accent colours, CSV, links,
+ * the error log.
  *
  * @internal
  */
@@ -104,5 +107,39 @@ final class SocioTest extends CIUnitTestCase
         $this->assertSame('member-view/12', page_path('member_view', ['id' => 12]));
         $this->assertSame('members?status=active&q=M%C3%BCller', page_path('members', ['status' => 'active', 'q' => 'Müller']));
         $this->assertSame('members-export?template=1', page_path('members_export', ['template' => 1]));
+    }
+
+    public function testTheErrorLogGetsNoAddressesOrSecrets(): void
+    {
+        // What CodeIgniter's mail library logs itself: the server's replies, quoting refused recipients (Postfix with <>,
+        // Exchange without), then writing to the server failed while the base64-encoded SMTP password was being sent
+        $transcript = "hello: 250-mail.example.org\nto: 550 5.1.1 <anna.mueller@example.org>: Recipient address rejected\n"
+            . "to: 550 5.1.10 RESOLVER.ADR.RecipientNotFound; Recipient bernd@example.org not found\n"
+            . 'Unable to send data: ' . base64_encode('secret-password') . "\nmore: 250 OK";
+        $logged = PrivateLogHandler::clean($transcript);
+
+        $this->assertStringContainsString('550 5.1.1 <an••••••••••@example.org>', $logged);
+        $this->assertStringContainsString('Recipient be•••@example.org not found', $logged); // the domain helps to find the cause
+        $this->assertStringNotContainsString(base64_encode('secret-password'), $logged);
+        $this->assertStringEndsWith('Unable to send data: […]', $logged);
+
+        // A message the library couldn't hand over – with its login code – is left out just the same
+        $logged = PrivateLogHandler::clean("data: 354 go ahead\nUnable to send data: Subject: Your login code\n\n    123456\n");
+        $this->assertStringNotContainsString('123456', $logged);
+        $this->assertSame('Without any of it, nothing changes.', PrivateLogHandler::clean('Without any of it, nothing changes.'));
+    }
+
+    public function testEncryptionKeyIsWrittenIntoEnvOnlyWhereEmpty(): void
+    {
+        $key = EncryptionKey::generate();
+        $this->assertMatchesRegularExpression('/^hex2bin:[0-9a-f]{64}$/', $key);
+
+        $env = "# Key – create it\nencryption.key =\napp.baseURL = 'x'\n";
+        $this->assertSame("# Key – create it\nencryption.key = {$key}\napp.baseURL = 'x'\n", EncryptionKey::insertInto($env, $key));
+        $this->assertSame("encryption.key = {$key}\n", EncryptionKey::insertInto("encryption.key = ''\n", $key));
+        // No active line (only a comment) – appended
+        $this->assertSame("# encryption.key = old\na = 1\nencryption.key = {$key}\n", EncryptionKey::insertInto("# encryption.key = old\na = 1", $key));
+        // An existing key is never replaced
+        $this->assertNull(EncryptionKey::insertInto("encryption.key = hex2bin:abcd\n", $key));
     }
 }

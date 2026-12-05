@@ -5,6 +5,7 @@
    .btn-danger     destructive action
    .btn-ghost      no border, e.g. "Cancel"
    .btn-sm/-block  size modifiers
+   .btn-icon       square, icon only – the label as visually hidden text (and title for the tooltip)
    .link-button    a <button> that looks like a link
    ===================================================================== */
 .btn {
@@ -31,6 +32,8 @@
 
 .btn-sm { padding: .3rem .65rem; font-size: .85rem; }
 .btn-block { width: 100%; }
+.btn-icon { width: 42px; height: 42px; padding: 0; flex: 0 0 auto; }
+.btn-icon .icon { width: 20px; height: 20px; }
 
 .link-button { background: none; border: 0; padding: 0; color: var(--primary-text); font: inherit; cursor: pointer; }
 .link-button:hover, .link-button:focus-visible { text-decoration: underline; }
