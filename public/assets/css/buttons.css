@@ -1,7 +1,8 @@
 /* =====================================================================
    Buttons
    .btn            default (outlined)
-   .btn-primary    main action (accent colour)
+   .btn-primary    main action (near-black, near-white in dark mode)
+   .btn-secondary  secondary action (light background, no outline)
    .btn-danger     destructive action
    .btn-ghost      no border, e.g. "Cancel"
    .btn-sm/-block  size modifiers
@@ -18,10 +19,14 @@
 .btn:hover, .btn:focus-visible { background: var(--surface-hover); border-color: var(--control-border-hover); }
 .btn:active { transform: translateY(1px); }
 
-.btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
-.btn-primary:hover, .btn-primary:focus-visible {
-    background: color-mix(in srgb, var(--primary) 82%, #000);
-    border-color: color-mix(in srgb, var(--primary) 82%, #000);
+/* Main action: near-black (light) or near-white (dark) – the accent colour is kept for links and the active menu icon */
+.btn-primary { background: var(--text); border-color: var(--text); color: var(--bg); border-radius: 8px; font-weight: 600; }
+.btn-primary:hover, .btn-primary:focus-visible { background: var(--text); border-color: var(--text); opacity: .86; }
+
+/* Secondary action next to a page's main one (e.g. saving a list's settings): light background, no outline */
+.btn-secondary { background: var(--surface-hover); border-color: transparent; color: var(--text); }
+.btn-secondary:hover, .btn-secondary:focus-visible {
+    background: color-mix(in srgb, var(--text) 8%, var(--surface-hover)); border-color: transparent;
 }
 
 .btn-danger { background: var(--surface); border-color: var(--danger-border); color: var(--danger-text); }

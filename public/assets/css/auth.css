@@ -8,6 +8,12 @@ body.auth { display: flex; flex-direction: column; min-height: 100vh; }
 .auth .card h1 { font-size: 1.3rem; }
 .auth-theme { position: absolute; top: .75rem; right: .75rem; }
 
+/* Secondary links on the code page (new code, back to sign in): grey, no underline, instead of in the accent colour */
+.auth-links a, .auth-links .link-button { color: var(--muted); text-decoration: none; }
+.auth-links a:hover, .auth-links a:focus-visible, .auth-links .link-button:hover, .auth-links .link-button:focus-visible {
+    color: var(--text); text-decoration: none;
+}
+
 .code-input { font-size: 1.6rem !important; letter-spacing: .4em; text-align: center; font-variant-numeric: tabular-nums; }
 
 .lang-switch { display: flex; gap: .75rem; justify-content: flex-end; margin: -.5rem 0 .5rem; }

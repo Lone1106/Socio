@@ -23,10 +23,11 @@ $user = current_user();
         </div>
         <?= view_cell(\App\Cells\MainNavCell::class, ['active' => $active ?? '']) ?>
         <div class="sidebar-footer">
-            <div class="user-chip">
-                <span class="avatar" aria-hidden="true"><?= esc(mb_strtoupper(mb_substr($user['name'] ?? '?', 0, 1))) ?></span>
-                <span class="user-name"><span class="visually-hidden"><?= esc(t('Signed in as')) ?> </span><strong><?= esc($user['name'] ?? '') ?></strong></span>
-            </div>
+            <?php /* the signed-in user's name is the link to their account page (instead of a menu item) */ ?>
+            <a class="user-chip<?= ($active ?? '') === 'account' ? ' active' : '' ?>" href="<?= esc(url('account')) ?>" title="<?= esc(t('My account') . ': ' . ($user['name'] ?? '')) ?>"<?= ($active ?? '') === 'account' ? ' aria-current="page"' : '' ?>>
+                <?= icon('account') ?>
+                <span class="user-name"><span class="visually-hidden"><?= esc(t('My account')) ?>: </span><strong><?= esc($user['name'] ?? '') ?></strong></span>
+            </a>
             <div class="sidebar-actions">
                 <?= theme_toggle() ?>
                 <form method="post" data-test-allowed action="<?= esc(url('logout')) ?>">
@@ -37,7 +38,7 @@ $user = current_user();
         </div>
     </aside>
     <div class="main-col">
-    <main class="content" id="main" tabindex="-1">
+    <main class="content<?= ($active ?? '') !== '' ? ' page-' . esc($active) : '' ?>" id="main" tabindex="-1">
         <h1><?= esc($title) ?></h1>
         <?= test_banner() ?>
         <?= render_flashes() ?>

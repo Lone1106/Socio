@@ -1,0 +1,37 @@
+/* =====================================================================
+   Dashboard (pages/dashboard.php, <main class="content page-dashboard">)
+   Clearly bounded panels: the figures in one bordered strip, each section in a flat panel with a hairline border,
+   no shadows.
+   ===================================================================== */
+.page-dashboard h1 { font-size: 2.1333rem; line-height: 1.25; font-weight: 700; letter-spacing: -.02em; margin-bottom: 1.5rem; }
+
+/* Figures: one strip, the cells divided by hairlines. The 1px gap shows the border colour between the cells.
+   Always six figures (total, the four statuses, joined this year): 3 × 2, on phones 2 × 3 – full rows, so no empty
+   cell shows the border colour. */
+.page-dashboard .stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: 8px; overflow: hidden;
+}
+@media (max-width: 600px) {
+    .page-dashboard .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; }
+}
+.page-dashboard .stat { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 1.25rem; transition: background .15s; }
+.page-dashboard a.stat:hover, .page-dashboard a.stat:focus-visible { background: var(--surface-2); }
+.page-dashboard .stat-value { font-size: 1.8667rem; line-height: 1.2; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.page-dashboard .stat-label { font-size: .9333rem; }
+
+/* Sections: flat panels */
+.page-dashboard .card { box-shadow: none; border-radius: 8px; }
+.page-dashboard .card-head { margin-bottom: .75rem; min-height: 2.25rem; }
+.page-dashboard .card-head h2 { font-size: 1.2rem; font-weight: 700; letter-spacing: -.01em; }
+
+/* Member lists: flush with the panel's edges, member number in grey, name in bold */
+.page-dashboard .card .table td:first-child { padding-left: 0; }
+.page-dashboard .card .table td:last-child { padding-right: 0; }
+.page-dashboard .table td a { color: var(--text); font-weight: 600; }
+.page-dashboard .table a:hover, .page-dashboard .table a:focus-visible { text-decoration: underline; text-underline-offset: 3px; }
+.page-dashboard .table td.right { white-space: nowrap; }
+
+@media (max-width: 800px) {
+    .page-dashboard h1 { font-size: 1.8667rem; }
+}

@@ -22,7 +22,7 @@ final class Theme
 
     /** Backgrounds accent-coloured text is shown on – keep in sync with public/assets/css/tokens.css and tokens-dark.css. */
     private const ACCENT_BACKGROUNDS = [
-        'light' => ['surface' => '#ffffff', 'others' => ['#f4f5f7', '#fafbfc'], 'soft' => 0.10],
+        'light' => ['surface' => '#ffffff', 'others' => ['#f4f5f7'], 'soft' => 0.10],
         'dark'  => ['surface' => '#1a1a1a', 'others' => ['#121212', '#202020'], 'soft' => 0.22],
     ];
 

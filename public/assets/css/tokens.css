@@ -10,23 +10,24 @@
     --font: "Sora", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 
     /* Surfaces */
-    --bg: #f4f5f7; /* page background */
-    --surface: #ffffff; /* cards, sidebar */
-    --surface-2: #fafbfc; /* table headers, action bars, dropzone */
-    --surface-hover: #f1f3f5; /* hover background for buttons/rows */
+    --bg: #ffffff; /* page background */
+    --sidebar: #f4f5f7; /* sidebar, phone top bar */
+    --surface: #ffffff; /* cards */
+    --surface-2: #f4f5f7; /* table headers, action bars, dropzone */
+    --surface-hover: #e7e9ed; /* hover background for buttons/rows, active menu item */
     --control-bg: #ffffff; /* inputs, selects */
-    --code-bg: #eef0f3;
+    --code-bg: #e7e9ed;
 
     /* Text */
     --text: #1f2933; /* main text */
-    --text-soft: #4b5563; /* menu items */
-    --muted: #5f6673; /* secondary text (≥ 4.5:1 on --bg and --surface) */
+    --text-soft: #555d69; /* menu items (≥ 4.5:1 on --surface-hover) */
+    --muted: #555d69; /* secondary text (≥ 4.5:1 on --bg and --surface) */
     --placeholder: #6b7280;
 
     /* Lines */
     --border: #e3e6ea; /* dividers, card borders */
     --control-border: #868e99; /* input/button borders (≥ 3:1, WCAG 1.4.11) */
-    --control-border-hover: #5f6673;
+    --control-border-hover: #555d69;
 
     /* Accent: --primary and --primary-dark-theme are set on <html> from the accent colour setting (accent_colors() in
        src/settings.php, always at the same lightness – readable with white text on it and as text on the backgrounds).
@@ -41,6 +42,8 @@
     --danger-text: #b91c1c;
     --danger-soft: #fef2f2;
     --danger-border: #e88d8d;
+    --danger-hover-text: #991b1b; /* sign-out button on hover (6:1 on its background) */
+    --danger-hover-bg: #f3dede;
     --success: #16a34a;
     --alert-success-bg: #f0fdf4;
     --alert-success-border: #bbf7d0;
@@ -54,16 +57,16 @@
     --alert-info-bg: #eff6ff;
     --alert-info-border: #bfdbfe;
     --alert-info-text: #1e40af;
-    --badge-bg: #eef0f3;
-    --badge-text: #4b5563;
+    --badge-bg: #e7e9ed;
+    --badge-text: #1f2933;
     --badge-active-bg: #dcfce7;
     --badge-active-text: #166534;
     --badge-passive-bg: #e0f2fe;
     --badge-passive-text: #075985;
     --badge-honorary-bg: #fef3c7;
     --badge-honorary-text: #92400e;
-    --badge-former-bg: #f3f4f6;
-    --badge-former-text: #4b5563;
+    --badge-former-bg: #e7e9ed;
+    --badge-former-text: #555d69;
     --badge-warn-bg: #ffedd5;
     --badge-warn-text: #9a3412;
 
@@ -71,6 +74,6 @@
     --shadow: 0 1px 2px rgba(16, 24, 40, .05), 0 1px 3px rgba(16, 24, 40, .06);
     --shadow-drawer: 8px 0 30px rgba(16, 24, 40, .18);
     --backdrop: rgba(17, 24, 39, .45); /* dimmed page behind the mobile menu */
-    --checker-a: #f3f4f6; /* logo preview checkerboard */
+    --checker-a: #e7e9ed; /* logo preview checkerboard */
     --checker-b: #ffffff;
 }

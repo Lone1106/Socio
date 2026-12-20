@@ -8,7 +8,7 @@
 .alert-info    { background: var(--alert-info-bg);    border-color: var(--alert-info-border);    color: var(--alert-info-text); }
 .alert ul { margin: .4rem 0 .6rem; padding-left: 1.2rem; }
 .alert a { color: inherit; text-decoration: underline; }
-.alert .btn { color: var(--text); }
+.alert .btn:not(.btn-primary) { color: var(--text); }
 .alert p { margin: 0 0 .5rem; }
 .alert p:last-child { margin-bottom: 0; }
 .alert code { overflow-wrap: anywhere; }

@@ -20,14 +20,15 @@ class MainNavCell extends Cell
 
     public function mount(): void
     {
-        $admin        = service('auth')->isAdmin();
+        $admin = service('auth')->isAdmin();
+        // "My account" is not in the menu: the name at the bottom of the sidebar links to it (layouts/staff.php)
         $this->groups = [
             t('Club management') => $admin
                 ? ['dashboard' => t('Dashboard'), 'members' => t('Members'), 'trash' => t('Recycle bin')]
                 : ['dashboard' => t('Dashboard'), 'members' => t('Members')],
-            t('Settings') => $admin
-                ? ['settings' => t('General'), 'users' => t('Users'), 'log' => t('Change log'), 'account' => t('My account')]
-                : ['account' => t('My account')],
         ];
+        if ($admin) {
+            $this->groups[t('Settings')] = ['settings' => t('General'), 'users' => t('Users'), 'log' => t('Change log')];
+        }
     }
 }

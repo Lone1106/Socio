@@ -27,6 +27,6 @@
 
 /* Windows high-contrast / forced colours: keep focus and selection visible */
 @media (forced-colors: active) {
-    .sidebar nav a.active, .pagination a[aria-current] { outline: 2px solid CanvasText; }
+    .sidebar nav a.active, .user-chip.active, .pagination a[aria-current] { outline: 2px solid CanvasText; }
     .btn, .icon-btn, .badge { border: 1px solid ButtonText; }
 }

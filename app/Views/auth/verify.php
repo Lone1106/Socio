@@ -24,7 +24,7 @@ use App\Libraries\Auth;
     </div>
     <button type="submit" class="btn btn-primary btn-block"><?= esc(t('Sign in')) ?></button>
 </form>
-<div class="row-between small mt">
+<div class="row-between small mt auth-links">
     <form method="post" data-test-allowed>
         <?= csrf_field() ?>
         <input type="hidden" name="action" value="resend">

@@ -4,7 +4,10 @@
 .app { display: flex; min-height: 100vh; }
 
 .main-col { flex: 1; min-width: 0; display: flex; flex-direction: column; min-height: 100vh; }
-.content { flex: 1 0 auto; width: 100%; max-width: 1200px; min-width: 0; padding: 2rem 2.5rem 1.5rem; }
+.content { flex: 1 0 auto; width: 100%; max-width: 1120px; min-width: 0; padding: 56px 64px 72px; }
+@media (max-width: 1100px) {
+    .content { padding: 40px; }
+}
 
 /* "Made by" – small footer in the bottom right corner (in the page flow, never covers content) */
 .credit { margin-top: auto; padding: .5rem 1rem .75rem; text-align: right; font-size: .75rem; color: var(--muted); }
